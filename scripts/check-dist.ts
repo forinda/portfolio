@@ -208,6 +208,17 @@ if (gtagId) {
   }
 }
 
+// Netlify answers /x from x.html but redirects /x to /x/ when there's only x/index.html; canonical, sitemap and RSS
+// use /x, so every page also exists as x.html (scripts/flat-pages.ts).
+{
+  const pages = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? pages(join(dir, e.name)) : e.name === "index.html" ? [dir] : []));
+  for (const dir of pages(DIST).filter((d) => d !== DIST)) {
+    assert.ok(existsSync(`${dir}.html`), `${dir.slice(DIST.length)}.html exists`);
+    assert.equal(readFileSync(`${dir}.html`, "utf8"), readFileSync(join(dir, "index.html"), "utf8"), `${dir.slice(DIST.length)}.html matches its index.html`);
+  }
+}
+
 // Task 8: not-found page (Netlify serves 404.html for unknown paths)
 assert.ok(text(read("404.html")).includes("Page not found"), "404 page");
 
