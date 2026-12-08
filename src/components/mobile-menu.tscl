@@ -36,7 +36,7 @@
   }
 </script>
 
-<div class="md:hidden">
+<div class="flex md:hidden">
   <button
     id="mobile-menu-open"
     type="button"
@@ -44,7 +44,7 @@
     aria-label="Open menu"
     [aria-expanded]="open ? 'true' : 'false'"
     aria-controls="mobile-menu"
-    class="-m-2 p-2 text-ink-muted transition-colors hover:text-ink"
+    class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink"
   >
     <icon name="lucide:menu" class="size-6" />
   </button>
@@ -57,7 +57,7 @@
           type="button"
           (click)="hide()"
           aria-label="Close menu"
-          class="-m-2 p-2 text-ink-muted transition-colors hover:text-ink"
+          class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink"
         >
           <icon name="lucide:x" class="size-6" />
         </button>

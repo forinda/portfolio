@@ -35,7 +35,7 @@ this follows the OS until the visitor picks, then remembers the pick in localSto
   }
 </script>
 
-<button type="button" (click)="toggle()" class="-m-2 p-2 text-ink-muted transition-colors hover:text-ink">
+<button type="button" (click)="toggle()" class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink">
   <span class="theme-dark-only sr-only">Switch to light theme</span>
   <span class="theme-light-only sr-only">Switch to dark theme</span>
   <icon name="lucide:sun" class="theme-dark-only size-5" />
