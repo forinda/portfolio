@@ -222,7 +222,7 @@ if (gtagId) {
 // KickJS lists every published package: 6 described, the rest by name, and the count matches.
 {
   const home = read("index.html");
-  const kick = home.slice(home.indexOf('id="kickjs"'), home.indexOf('id="z-ui"'));
+  const kick = home.slice(home.indexOf('id="kickjs"'), home.indexOf('id="kick-db"'));
   const names = new Set(kick.match(/@forinda\/kickjs[a-z-]*/g));
   assert.equal(names.size, 22, "KickJS card names all 22 packages");
   assert.ok(kick.includes("All 22 packages") && text(home).includes("grew into 22 packages"), "KickJS package count is 22");
