@@ -1,0 +1,7 @@
+# Static site built with clarusjs: every page is a file in dist/client.
+[build]
+  command = "pnpm install --frozen-lockfile && pnpm build"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "24"

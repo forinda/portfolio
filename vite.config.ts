@@ -1,40 +1,19 @@
-import mdx from "@mdx-js/rollup";
-import netlifyReactRouter from "@netlify/vite-plugin-react-router";
-import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import rehypeMdxToc from "rehype-mdx-toc";
-import rehypePrettyCode from "rehype-pretty-code";
-import rehypeSlug from "rehype-slug";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
-import remarkMdxFrontmatter from "remark-mdx-frontmatter";
+import clarusjs from "clarusjs/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    {
-      enforce: "pre",
-      ...mdx({
-        // GFM for the tables in articles.
-        remarkPlugins: [remarkGfm, remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }]],
-        rehypePlugins: [
-          rehypeSlug,
-          [rehypeMdxToc, { name: "toc" }],
-          [
-            rehypePrettyCode,
-            { theme: { light: "github-light", dark: "github-dark-dimmed" }, keepBackground: false },
-          ],
-        ],
-      }),
-    },
-    reactRouter(),
-    netlifyReactRouter(),
+    clarusjs({
+      // Static pages; on Netlify, redirects become real 301s.
+      adapter: "netlify",
+      // Canonical URLs, social cards, sitemap.xml and robots.txt.
+      site: { url: "https://forindadev.netlify.app", name: "Felix Orinda", image: "/forinda.png" },
+      head: {
+        titleTemplate: "%s | Felix Orinda",
+        tags: [["link", { rel: "icon", href: "/favicon.ico" }]],
+      },
+    }),
   ],
-  resolve: {
-    tsconfigPaths: true,
-  },
-  server: {
-    port: 3000,
-  },
 });

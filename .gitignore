@@ -9,3 +9,7 @@
 .playwright-mcp/
 .superpowers/
 superpowers/
+
+# clarusjs
+/dist/
+/.clarusjs/
