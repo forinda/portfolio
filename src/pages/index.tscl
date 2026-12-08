@@ -13,6 +13,9 @@
     <div class="bento">
       @for (framework of frameworks; track framework.name) {
         <framework-card [framework]="framework" [downloads]="downloads[framework.name] ?? null" />
+        @if (framework.spotlight) {
+          <framework-card [framework]="framework.spotlight" [downloads]="downloads[framework.spotlight.name] ?? null" />
+        }
       }
       <project-list [title]="'Built on them'" [projects]="builtOn" [tile]="'tile-built-on'" />
       <project-list [title]="'Tools and products'" [projects]="tools" [tile]="'tile-tools'" />

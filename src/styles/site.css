@@ -167,6 +167,7 @@ body::after {
   }
   .bento > #clarusjs,
   .bento > #kickjs,
+  .bento > #kick-db,
   .bento > .tile-teaching {
     grid-column: span 12;
   }
@@ -234,7 +235,8 @@ body::after {
 #clarusjs {
   --star-color: var(--star-clarusjs);
 }
-#kickjs {
+#kickjs,
+#kick-db {
   --star-color: var(--star-kickjs);
 }
 #z-ui {

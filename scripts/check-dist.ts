@@ -64,8 +64,8 @@ if (gtagId) {
   const order = [
     "Kenyan software engineer, making tools other developers build on.",
     "This site is built with clarusjs",
-    "clarusjs", "KickJS", "z-ui",
-    "swala", "kzig", "clarusjs tooling", "kickjs-zed",
+    "clarusjs", "KickJS", "kick/db", "z-ui",
+    "swala", "kzig", "clarusjs-vscode", "kickjs-zed",
     "formercial", "fordb", "fcms",
     "learn-zig-with-forinda", "framework-patterns-js",
     "About", "Experience", "Client work", "Education", "Contact",
@@ -80,9 +80,9 @@ if (gtagId) {
   assert.ok(zui.length > 0 && text(zui).includes("Early"), "z-ui card is tagged Early");
   assert.ok(!text(zui).includes("downloads"), "z-ui shows no download count");
   const counts = t.match(/npm downloads\/month/g) ?? [];
-  assert.ok(counts.length <= 2, "at most two download counts");
+  assert.ok(counts.length <= 3, "at most three download counts (clarusjs, KickJS, kick/db)");
   for (const n of t.matchAll(/(\S+) npm downloads\/month/g)) assert.match(n[1], /^\d+(\.\d)?[kM]?$/, `count looks right: ${n[1]}`);
-  assert.ok(!/NaN|undefined|null npm/.test(t), "no broken values on the page");
+  assert.ok(!/NaN|undefined|null npm/.test(text(home.replace(/<pre[\s\S]*?<\/pre>/g, ""))), "no broken values on the page (code samples aside)");
   for (const id of ["work", "about", "experience", "contact"]) assert.ok(home.includes(`id="${id}"`), `section #${id}`);
   assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
   assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
@@ -90,7 +90,7 @@ if (gtagId) {
   // Work section is a bento grid: frameworks and project groups are tiles, each framework marked with its star.
   const work = home.slice(home.indexOf('id="work"'), home.indexOf("</section>", home.indexOf('id="work"')));
   assert.match(work, /class="bento[" ]/, "work section is a bento grid");
-  assert.equal((work.match(/class="tile /g) ?? []).length, 6, "three framework tiles and three project-group tiles");
+  assert.equal((work.match(/class="tile /g) ?? []).length, 7, "three framework tiles, the kick/db spotlight and three project-group tiles");
   for (const id of ["clarusjs", "kickjs", "z-ui"]) assert.match(work, new RegExp(`id="${id}"[^>]*class="tile `), `${id} is a tile`);
   // Every other homepage section is a bento grid of tiles too.
   for (const [id, tiles] of [["writing", 3], ["about", 2], ["experience", 3], ["client-work", 4], ["education", 3], ["contact", 1]] as const) {
@@ -217,6 +217,23 @@ if (gtagId) {
     assert.ok(existsSync(`${dir}.html`), `${dir.slice(DIST.length)}.html exists`);
     assert.equal(readFileSync(`${dir}.html`, "utf8"), readFileSync(join(dir, "index.html"), "utf8"), `${dir.slice(DIST.length)}.html matches its index.html`);
   }
+}
+
+// KickJS lists every published package: 6 described, the rest by name, and the count matches.
+{
+  const home = read("index.html");
+  const kick = home.slice(home.indexOf('id="kickjs"'), home.indexOf('id="z-ui"'));
+  const names = new Set(kick.match(/@forinda\/kickjs[a-z-]*/g));
+  assert.equal(names.size, 22, "KickJS card names all 22 packages");
+  assert.ok(kick.includes("All 22 packages") && text(home).includes("grew into 22 packages"), "KickJS package count is 22");
+  assert.ok(!home.includes("17 packages"), "no stale package count");
+  // kick/db, the ORM, has its own tile right after KickJS: code sample and docs link.
+  const db = home.slice(home.indexOf('id="kick-db"'), home.indexOf('id="z-ui"'));
+  assert.ok(home.indexOf('id="kickjs"') < home.indexOf('id="kick-db"'), "kick/db tile follows KickJS");
+  assert.ok(db.includes("createDbClient") && db.includes("https://kickjs.app/guide/database"), "kick/db tile has code and docs");
+  // clarusjs lists its nine add-on packages.
+  const clarus = home.slice(home.indexOf('id="clarusjs"'), home.indexOf('id="kickjs"'));
+  assert.equal(new Set(clarus.match(/@clarusjs\/[a-z-]+/g)).size, 9, "clarusjs card names its 9 packages");
 }
 
 // Task 8: not-found page (Netlify serves 404.html for unknown paths)

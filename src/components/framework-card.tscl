@@ -4,7 +4,7 @@
 @input framework: Framework
 @input downloads: number | null = null
 
-<article [id]="framework.name.toLowerCase()" class="tile tile-framework">
+<article [id]="framework.id ?? framework.name.toLowerCase()" class="tile tile-framework">
   {{-- Two columns once the tile itself is wide (clarusjs spans the row); stacked in the narrower tiles. --}}
   <div class="grid grid-cols-[minmax(0,1fr)] gap-8 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @3xl:gap-12">
   <div class="flex flex-col gap-5">
@@ -44,6 +44,13 @@
             <span class="font-mono text-[0.8125rem]">{{ pkg.name }}</span>
             <span class="text-sm text-ink-muted">{{ pkg.desc }}</span>
           </li>
+        }
+      </ul>
+    }
+    @if (framework.morePackages) {
+      <ul class="flex flex-wrap gap-2" aria-label="More packages">
+        @for (name of framework.morePackages; track name) {
+          <li><a [href]="'https://www.npmjs.com/package/' + name" target="_blank" rel="noopener noreferrer" class="block rounded-full border border-rule px-2.5 py-0.5 font-mono text-xs text-ink-muted hover:border-current hover:text-ink">{{ name }}</a></li>
         }
       </ul>
     }
