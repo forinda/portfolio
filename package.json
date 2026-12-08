@@ -11,6 +11,7 @@
     "check:dist": "node scripts/check-dist.ts"
   },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.165",
     "@tailwindcss/vite": "^4.2.2",
     "@types/node": "^22",
     "tailwindcss": "^4.2.2",

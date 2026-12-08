@@ -32,7 +32,7 @@ assert.match(home, /<nav[^>]*aria-label="Primary"/);
 // Both icons and labels are in the HTML; CSS shows the one for the current theme, so it's right before any script runs.
 for (const [cls, label] of [["theme-dark-only", "Switch to light theme"], ["theme-light-only", "Switch to dark theme"]]) {
   assert.match(home, new RegExp(`<span class="${cls} sr-only">${label}</span>`), `theme toggle label: ${label}`);
-  assert.match(home, new RegExp(`<svg class="${cls} `), `theme toggle icon: ${cls}`);
+  assert.match(home, new RegExp(`<svg [^>]*class="${cls} `), `theme toggle icon: ${cls}`);
 }
 assert.match(home, /localStorage\.getItem\("theme"\)/, "theme applied before first paint");
 assert.ok(text(home).includes("Built with clarusjs"), "footer credits clarusjs");

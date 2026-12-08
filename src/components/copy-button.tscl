@@ -21,9 +21,9 @@ Loads its code on first click (attach="interaction" where it is used). --}}
 <span class="copy-button inline-flex">
   <button type="button" (click)="copy($event.currentTarget)" [aria-label]="label" class="text-ink-muted transition-colors hover:text-ink">
     @if (copied) {
-      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+      <icon name="lucide:check" class="size-4" />
     } @else {
-      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+      <icon name="lucide:copy" class="size-4" />
     }
   </button>
   <span class="sr-only" aria-live="polite">@if (copied) {Copied}</span>
