@@ -65,7 +65,7 @@ if (gtagId) {
     "Kenyan software engineer, making tools other developers build on.",
     "This site is built with clarusjs",
     "clarusjs", "KickJS", "kick/db", "z-ui",
-    "swala", "kzig", "clarusjs-vscode", "kickjs-zed",
+    "swala", "kzig", "kick-rs", "clarusjs-vscode", "kickjs-zed",
     "formercial", "fordb", "fcms",
     "learn-zig-with-forinda", "framework-patterns-js",
     "About", "Experience", "Client work", "Education", "Contact",

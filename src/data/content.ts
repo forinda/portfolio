@@ -177,6 +177,16 @@ export const builtOn: Project[] = [
     ],
   },
   {
+    name: "kick-rs",
+    note: "KickJS for Rust",
+    description:
+      "KickJS's model in Rust on axum and tokio: modules, compile-time dependency injection, typed context contributors, opt-in OpenAPI and a cargo kick CLI.",
+    links: [
+      { label: "crates.io", href: "https://crates.io/crates/kick-rs" },
+      { label: "GitHub", href: "https://github.com/forinda/kick-rs" },
+    ],
+  },
+  {
     name: "clarusjs-vscode",
     note: "for clarusjs",
     description:
