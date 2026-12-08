@@ -1,5 +1,5 @@
 @import siteLayout from '../layouts/site.tscl'
-@import { builtOn, frameworks, personJsonLd, teaching, tools } from '../data/content.ts'
+@import { builtOn, frameworks, kickDb, personJsonLd, teaching, tools } from '../data/content.ts'
 @input downloads: Record<string, number | null>
 
 <site-layout [title]="'Software Engineer'" [description]="'Kenyan software engineer building frameworks in the open: clarusjs, KickJS and z-ui. Software engineer at Datawise Africa.'">
@@ -11,9 +11,45 @@
 
   <section-block id="work" title="Frameworks">
     <div class="bento">
-      @for (framework of frameworks; track framework.name) {
-        <framework-card [framework]="framework" [downloads]="downloads[framework.name] ?? null" />
-      }
+      {{-- Each card's code sample is written here, not in content.ts, so highlightTemplates() can highlight it at build. --}}
+      <framework-card [framework]="frameworks[0]" [downloads]="downloads[frameworks[0].name] ?? null">
+<pre><code verbatim lang="tscl"><script lang="ts">
+  const { start = 0 } = props<{ start?: number }>()
+  let count = state(start)
+  function add() { count++ }
+</script>
+
+<button (click)="add()">Clicked {{ count }} times</button></code></pre>
+      </framework-card>
+      <framework-card [framework]="frameworks[1]" [downloads]="downloads[frameworks[1].name] ?? null">
+<pre><code verbatim lang="ts">@Controller()
+export class HelloController {
+  @Autowired() private readonly hello!: HelloService
+
+  @Get('/')
+  index(ctx: Ctx<KickRoutes.HelloController['index']>) {
+    return this.hello.greet('World')
+  }
+}</code></pre>
+      </framework-card>
+      <framework-card [framework]="kickDb" [downloads]="downloads[kickDb.name] ?? null">
+<pre><code verbatim lang="ts">const users = table('users', {
+  id: uuid().primaryKey().defaultRandom(),
+  email: varchar(255).notNull().unique(),
+  createdAt: timestamp().notNull().defaultNow(),
+})
+
+const db = createDbClient({
+  schema: { users },
+  dialect: pgDialect({ pool }),
+})
+
+const user = await db.query.users.findFirst({
+  where: (_u, eb) => eb('email', '=', 'a@b.com'),
+})
+// { id: string; email: string; createdAt: Date } | undefined</code></pre>
+      </framework-card>
+      <framework-card [framework]="frameworks[2]" [downloads]="downloads[frameworks[2].name] ?? null" />
       <project-list [title]="'Built on them'" [projects]="builtOn" [tile]="'tile-built-on'" />
       <project-list [title]="'Tools and products'" [projects]="tools" [tile]="'tile-tools'" />
       <project-list [title]="'Teaching'" [projects]="teaching" [tile]="'tile-teaching'" />

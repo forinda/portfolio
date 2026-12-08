@@ -2,6 +2,8 @@ export type Link = { label: string; href: string };
 
 export type Framework = {
   name: string;
+  /** Element id; defaults to the lowercased name. */
+  id?: string;
   tagline: string;
   summary: string;
   links: Link[];
@@ -9,9 +11,12 @@ export type Framework = {
   npm?: string;
   /** Shown with an "Early" tag: real, but not yet used in production. */
   early?: boolean;
-  code?: { filename: string; source: string };
+  /** File name over the code sample; the sample itself is written in src/pages/index.tscl so it's highlighted at build. */
+  file?: string;
   command?: string;
   packages?: { name: string; desc: string }[];
+  /** The rest of the published packages, by name only. */
+  morePackages?: string[];
   allPackages?: Link;
 };
 
@@ -26,7 +31,7 @@ export const hero = {
 export const about = {
   paragraphs: [
     "I started coding while studying Computer Science at Egerton University and moved quickly from coursework to production systems. Using tools was never enough; I wanted to know how they worked underneath.",
-    "That curiosity became frameworks. KickJS began as a scaffolding script and grew into 17 packages on Express, Fastify or h3. clarusjs compiles templates to plain server HTML and ships JavaScript only where a page is interactive; this site is built with it. z-ui goes further down, to a desktop UI toolkit in Zig with its own windowing, renderer and font engine. Today I ship production platforms at Datawise Africa and keep building all three in the open.",
+    "That curiosity became frameworks. KickJS began as a scaffolding script and grew into 22 packages on Express, Fastify or h3. clarusjs compiles templates to plain server HTML and ships JavaScript only where a page is interactive; this site is built with it. z-ui goes further down, to a desktop UI toolkit in Zig with its own windowing, renderer and font engine. Today I ship production platforms at Datawise Africa and keep building all three in the open.",
   ],
 };
 
@@ -78,17 +83,17 @@ export const frameworks: Framework[] = [
     summary:
       "A web framework that compiles templates to plain server HTML and ships JavaScript only for the interactive islands. SSR, SSG and CSR from one component model, on Vite, with type-checked props and errors that name the file, line and column.",
     npm: "clarusjs",
-    code: {
-      filename: "click-counter.tscl",
-      source: `<script lang="ts">
-  const { start = 0 } = props<{ start?: number }>()
-  let count = state(start)
-  function add() { count++ }
-</script>
-
-<button (click)="add()">Clicked {{ count }} times</button>`,
-    },
+    file: "click-counter.tscl",
     command: "npm add clarusjs",
+    packages: [
+      { name: "@clarusjs/content", desc: "Markdown pages with frontmatter, layouts and components" },
+      { name: "@clarusjs/ui", desc: "Styled, accessible components, light and dark" },
+      { name: "@clarusjs/ui-primitives", desc: "Focus, typeahead, dismiss and positioning behaviours" },
+      { name: "@clarusjs/editor", desc: "Rich-text editor that also validates and renders on the server" },
+      { name: "@clarusjs/language-server", desc: "Template errors and completion in any editor" },
+      { name: "@clarusjs/ai", desc: "MCP server, AGENTS.md and an agent skill" },
+    ],
+    morePackages: ["theme-docs", "eslint-plugin", "prettier-plugin"].map((p) => `@clarusjs/${p}`),
     links: [
       { label: "Docs", href: "https://clarusjs.com" },
       { label: "UI", href: "https://ui.clarusjs.com" },
@@ -101,18 +106,7 @@ export const frameworks: Framework[] = [
     summary:
       "A production-grade, decorator-driven Node.js framework for TypeScript. NestJS ergonomics without the weight: dependency injection, modules and generators, end-to-end types from Zod and Vite, and your choice of Express, Fastify or h3 underneath.",
     command: "npx @forinda/kickjs-cli new my-api",
-    code: {
-      filename: "hello.controller.ts",
-      source: `@Controller()
-export class HelloController {
-  @Autowired() private readonly hello!: HelloService
-
-  @Get('/')
-  index(ctx: Ctx<KickRoutes.HelloController['index']>) {
-    return this.hello.greet('World')
-  }
-}`,
-    },
+    file: "hello.controller.ts",
     npm: "@forinda/kickjs",
     packages: [
       { name: "@forinda/kickjs", desc: "Core: DI, decorators, pluggable HTTP runtimes" },
@@ -122,7 +116,11 @@ export class HelloController {
       { name: "@forinda/kickjs-ws", desc: "WebSocket controllers on ws or Socket.IO" },
       { name: "@forinda/kickjs-ai", desc: "AI providers, tools, streaming, RAG and agents" },
     ],
-    allPackages: { label: "All 17 packages", href: "https://kickjs.app" },
+    morePackages: [
+      "di", "vite", "schema", "view", "view-language-server", "testing", "swagger", "devtools",
+      "devtools-kit", "queue", "mcp", "grpc", "inertia", "storage", "lint", "cli-kit",
+    ].map((p) => `@forinda/kickjs-${p}`),
+    allPackages: { label: "All 22 packages", href: "https://kickjs.app" },
     links: [
       { label: "Docs", href: "https://kickjs.app" },
       { label: "GitHub", href: "https://github.com/forinda/kick-js" },
@@ -140,6 +138,22 @@ export class HelloController {
     ],
   },
 ];
+
+/** kick/db, the KickJS ORM: big enough for its own tile, after KickJS. */
+export const kickDb: Framework = {
+  name: "kick/db",
+  id: "kick-db",
+  tagline: "The KickJS ORM",
+  summary:
+    "A code-first schema, fully typed queries, and migrations generated from schema changes, on PostgreSQL, MySQL or SQLite. Comes with guides for moving from Prisma, Drizzle, TypeORM or Sequelize.",
+  npm: "@forinda/kickjs-db",
+  command: "kick add db",
+  file: "db.ts",
+  links: [
+    { label: "Docs", href: "https://kickjs.app/guide/database" },
+    { label: "GitHub", href: "https://github.com/forinda/kick-js/tree/main/packages/db" },
+  ],
+};
 
 export const builtOn: Project[] = [
   {
@@ -163,13 +177,22 @@ export const builtOn: Project[] = [
     ],
   },
   {
-    name: "clarusjs tooling",
+    name: "kick-rs",
+    note: "KickJS for Rust",
+    description:
+      "KickJS's model in Rust on axum and tokio: modules, compile-time dependency injection, typed context contributors, opt-in OpenAPI and a cargo kick CLI.",
+    links: [
+      { label: "crates.io", href: "https://crates.io/crates/kick-rs" },
+      { label: "GitHub", href: "https://github.com/forinda/kick-rs" },
+    ],
+  },
+  {
+    name: "clarusjs-vscode",
     note: "for clarusjs",
     description:
-      "A UI component library, a VS Code extension and a language server: completion, diagnostics and formatting for .tscl templates.",
+      ".tscl templates in VS Code: template errors, HTML, CSS and Emmet, component references and renames, highlighting and snippets.",
     links: [
-      { label: "UI", href: "https://ui.clarusjs.com" },
-      { label: "GitHub", href: "https://github.com/forinda/clarusjs" },
+      { label: "GitHub", href: "https://github.com/forinda/clarusjs/tree/main/packages/vscode" },
     ],
   },
   {
@@ -310,7 +333,7 @@ export const socialLinks = {
 };
 
 export const shortBio =
-  "Felix Orinda is a Kenyan software engineer who builds frameworks in the open: clarusjs, a compiled web framework; KickJS, a type-safe backend framework with 17 packages; and z-ui, a desktop UI toolkit in Zig. He builds for Africa and beyond.";
+  "Felix Orinda is a Kenyan software engineer who builds frameworks in the open: clarusjs, a compiled web framework; KickJS, a type-safe backend framework with 22 packages; and z-ui, a desktop UI toolkit in Zig. He builds for Africa and beyond.";
 
 export const personJsonLd = {
   "@context": "https://schema.org",

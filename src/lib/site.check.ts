@@ -14,7 +14,7 @@ assert.equal(clarus.npm, "clarusjs");
 assert.equal(kick.npm, "@forinda/kickjs");
 assert.equal(zui.early, true);
 assert.equal(zui.npm, undefined);
-assert.deepEqual(builtOn.map((p) => p.name), ["swala", "kzig", "clarusjs tooling", "kickjs-zed"]);
+assert.deepEqual(builtOn.map((p) => p.name), ["swala", "kzig", "kick-rs", "clarusjs-vscode", "kickjs-zed"]);
 assert.deepEqual(tools.map((p) => p.name), ["formercial", "fordb", "fcms"]);
 assert.deepEqual(teaching.map((p) => p.name), ["learn-zig-with-forinda", "framework-patterns-js"]);
 
