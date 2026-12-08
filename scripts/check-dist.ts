@@ -92,6 +92,14 @@ if (gtagId) {
   assert.match(work, /class="bento[" ]/, "work section is a bento grid");
   assert.equal((work.match(/class="tile /g) ?? []).length, 6, "three framework tiles and three project-group tiles");
   for (const id of ["clarusjs", "kickjs", "z-ui"]) assert.match(work, new RegExp(`id="${id}"[^>]*class="tile `), `${id} is a tile`);
+  // Every other homepage section is a bento grid of tiles too.
+  for (const [id, tiles] of [["writing", 3], ["about", 2], ["experience", 3], ["client-work", 4], ["education", 3], ["contact", 1]] as const) {
+    const start = home.indexOf(`id="${id}"`);
+    assert.ok(start >= 0, `section #${id}`);
+    const section = home.slice(start, home.indexOf("</section>", start));
+    assert.match(section, /class="bento[" ]/, `#${id} is a bento grid`);
+    assert.equal((section.match(/class="tile[" ]/g) ?? []).length, tiles, `#${id} has ${tiles} tiles`);
+  }
 }
 
 // Task 6: articles
@@ -144,6 +152,9 @@ if (gtagId) {
   assert.match(css, /@keyframes twinkle/, "stars twinkle");
   assert.match(css, /prefers-reduced-motion:\s*reduce\)\s*{[\s\S]*?body:(:)?before,\s*body:(:)?after\s*{[^}]*animation:\s*none/, "no twinkle with reduced motion");
   assert.match(css, /\.prose{[^}]*overflow-wrap:\s*anywhere|\.prose\s*{[^}]*overflow-wrap:\s*anywhere/, "long words and URLs in articles wrap on phones");
+  // Tiles: a mesh revealed in a circle that follows the pointer (position from a tiny inline script, no island).
+  assert.match(css, /\.tile:(:)?before{[^}]*mask-image:[^}]*radial-gradient\([^)]*var\(--mx/, "tile mesh follows the pointer");
+  assert.match(home, /closest\("\.tile"\)[\s\S]*setProperty\("--mx"/, "pointer position script");
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");

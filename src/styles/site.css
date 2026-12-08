@@ -178,6 +178,8 @@ body::after {
 }
 
 .tile {
+  position: relative;
+  isolation: isolate;
   container-type: inline-size;
   border: 1px solid var(--rule);
   background: var(--tile);
@@ -188,6 +190,35 @@ body::after {
 @media (width >= 48rem) {
   .tile {
     padding: 2rem;
+  }
+}
+
+/* Under the pointer, a fine mesh in the tile's star colour shows through a soft circle that follows it. The position
+   comes from the layout's inline script (--mx, --my); only on devices that hover. */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  --mesh: color-mix(in oklab, var(--star-color, var(--accent)) 28%, transparent);
+  background-image:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--star-color, var(--accent)) 10%, transparent), transparent 60%),
+    linear-gradient(var(--mesh) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mesh) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    22px 22px,
+    22px 22px;
+  mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 75%);
+}
+
+@media (hover: hover) {
+  .tile:hover::before {
+    opacity: 1;
   }
 }
 

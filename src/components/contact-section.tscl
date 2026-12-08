@@ -1,12 +1,14 @@
 @import { socialLinks } from '../data/content.ts'
 
 <section-block id="contact" title="Contact">
-  <div class="flex flex-col gap-6">
-    <p class="max-w-[32ch] font-serif text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight">Open to remote roles, contracts and open-source collaboration.</p>
-    <ul class="flex flex-wrap gap-x-8 gap-y-2 text-[1.0625rem]">
-      <li><a [href]="'mailto:' + socialLinks.email" class="link">{{ socialLinks.email }}</a></li>
-      <li><a [href]="socialLinks.linkedin" target="_blank" rel="noopener noreferrer" class="link">LinkedIn<span aria-hidden="true"> ↗</span></a></li>
-      <li><a [href]="socialLinks.github" target="_blank" rel="noopener noreferrer" class="link">GitHub<span aria-hidden="true"> ↗</span></a></li>
-    </ul>
+  <div class="bento">
+    <div class="tile flex flex-col gap-6 lg:col-span-12">
+      <p class="max-w-[32ch] font-serif text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight">Open to remote roles, contracts and open-source collaboration.</p>
+      <ul class="flex flex-wrap gap-x-8 gap-y-2 text-[1.0625rem]">
+        <li><a [href]="'mailto:' + socialLinks.email" class="link">{{ socialLinks.email }}</a></li>
+        <li><a [href]="socialLinks.linkedin" target="_blank" rel="noopener noreferrer" class="link">LinkedIn<span aria-hidden="true"> ↗</span></a></li>
+        <li><a [href]="socialLinks.github" target="_blank" rel="noopener noreferrer" class="link">GitHub<span aria-hidden="true"> ↗</span></a></li>
+      </ul>
+    </div>
   </div>
 </section-block>

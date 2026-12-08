@@ -1,12 +1,28 @@
-{{-- The three newest articles on the homepage. Its data comes from its own loader. --}}
+{{-- The three newest articles on the homepage, as tiles: the newest large, the next two beside it. --}}
 @import type { ArticleMeta } from '../lib/frontmatter.ts'
+@import { formatDate } from '../lib/site.ts'
 @input articles: ArticleMeta[] = []
 
 <fragment>
 @if (articles.length > 0) {
   <section-block id="writing" title="Writing">
     <div class="flex flex-col gap-6">
-      <article-list [articles]="articles" />
+      <div class="bento">
+        <article class="tile flex flex-col justify-between gap-10 lg:col-span-7 lg:row-span-2">
+          <p class="text-sm tabular-nums text-ink-muted"><time [datetime]="articles[0].published">{{ formatDate(articles[0].published) }}</time></p>
+          <div class="flex flex-col gap-4">
+            <h3 class="font-serif text-3xl leading-tight md:text-[2.75rem]"><a [href]="'/articles/' + articles[0].slug" class="link">{{ articles[0].title }}</a></h3>
+            <p class="max-w-[60ch] leading-relaxed text-ink-muted">{{ articles[0].summary }}</p>
+          </div>
+        </article>
+        @for (article of articles.slice(1); track article.slug) {
+          <article class="tile flex flex-col gap-3 lg:col-span-5">
+            <p class="text-sm tabular-nums text-ink-muted"><time [datetime]="article.published">{{ formatDate(article.published) }}</time></p>
+            <h3 class="font-serif text-xl leading-snug"><a [href]="'/articles/' + article.slug" class="link">{{ article.title }}</a></h3>
+            <p class="text-sm leading-relaxed text-ink-muted">{{ article.summary }}</p>
+          </article>
+        }
+      </div>
       <a href="/articles" class="link self-start text-sm">All articles</a>
     </div>
   </section-block>
