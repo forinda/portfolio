@@ -159,6 +159,27 @@ if (gtagId) {
   }
 }
 
+// Social cards and sitemap dates (parity with the old app/utils/seo.ts and sitemap)
+{
+  for (const html of [home, read("articles/kickjs-cron-jobs/index.html")]) {
+    assert.ok(html.includes('<meta property="og:locale" content="en_US">'), "og:locale");
+    assert.ok(html.includes('<meta property="og:image:width" content="1200">'), "og:image:width");
+    assert.ok(html.includes('<meta property="og:image:height" content="630">'), "og:image:height");
+    const og = (p: string) => html.match(new RegExp(`<meta property="${p}" content="([^"]*)">`))?.[1];
+    const tw = (n: string) => html.match(new RegExp(`<meta name="${n}" content="([^"]*)">`))?.[1];
+    assert.ok(og("og:title") && tw("twitter:title") === og("og:title"), "twitter:title matches og:title");
+    assert.ok(og("og:description") && tw("twitter:description") === og("og:description"), "twitter:description matches og:description");
+  }
+  // Each article's sitemap date is its own updated ?? published date, not the build or git date.
+  const sitemap = read("sitemap.xml");
+  const lastmod = (slug: string) => sitemap.match(new RegExp(`/articles/${slug}</loc><lastmod>([^<]+)</lastmod>`))?.[1];
+  for (const file of readdirSync(join(import.meta.dirname, "..", "src", "pages", "articles")).filter((f) => f.endsWith(".md"))) {
+    const fm = readFileSync(join(import.meta.dirname, "..", "src", "pages", "articles", file), "utf8").split("---")[1];
+    const date = (fm.match(/^updated:\s*(\S+)/m) ?? fm.match(/^published:\s*(\S+)/m))?.[1];
+    assert.equal(lastmod(file.slice(0, -3)), date, `sitemap lastmod for ${file}`);
+  }
+}
+
 // Task 8: not-found page (Netlify serves 404.html for unknown paths)
 assert.ok(text(read("404.html")).includes("Page not found"), "404 page");
 

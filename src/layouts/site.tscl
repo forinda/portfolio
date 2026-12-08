@@ -18,7 +18,9 @@
     <title>{{ title }}</title>
     @if (description) {
       <meta name="description" [content]="description" />
+      <meta name="twitter:description" [content]="description" />
     }
+    <meta name="twitter:title" [content]="title" />
   </head>
   <body>
     <site-header />

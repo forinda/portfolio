@@ -12,6 +12,7 @@
     <meta property="article:published_time" [content]="frontmatter.published" />
     <meta property="article:modified_time" [content]="frontmatter.updated ?? frontmatter.published" />
     <meta property="article:author" content="Felix Orinda" />
+    <meta name="sitemap:lastmod" [content]="frontmatter.updated ?? frontmatter.published" />
     @for (tag of frontmatter.tags ?? []; track tag) {
       <meta property="article:tag" [content]="tag" />
     }

@@ -16,6 +16,10 @@ export default defineConfig({
         tags: [
           ["link", { rel: "icon", href: "/favicon.ico" }],
           ["meta", { name: "author", content: "Felix Orinda" }],
+          ["meta", { property: "og:locale", content: "en_US" }],
+          // public/forinda.png, the site.image clarusjs puts in og:image
+          ["meta", { property: "og:image:width", content: "1200" }],
+          ["meta", { property: "og:image:height", content: "630" }],
         ],
       },
       // Written after vite build by scripts/write-feeds.ts, so the link check can't see them yet.
