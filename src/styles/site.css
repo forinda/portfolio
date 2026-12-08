@@ -38,7 +38,7 @@
     color-scheme: dark;
   }
 
-  :root:not(.light) .prose pre code span {
+  :root:not(.light) pre code span {
     color: var(--shiki-dark);
   }
 }
@@ -433,11 +433,30 @@ button svg {
   line-height: 1.7;
 }
 
-.prose pre code span {
+/* The framework cards' samples: the same Shiki block, without the language label, at the card's sizes. */
+.code-panel .lang {
+  display: none;
+}
+
+.code-panel pre {
+  overflow-x: auto;
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.625;
+}
+
+@media (width >= 40rem) {
+  .code-panel pre {
+    font-size: 0.8125rem;
+  }
+}
+
+pre code span {
   color: var(--shiki-light);
 }
 
-.dark .prose pre code span {
+.dark pre code span {
   color: var(--shiki-dark);
 }
 

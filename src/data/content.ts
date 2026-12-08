@@ -11,14 +11,13 @@ export type Framework = {
   npm?: string;
   /** Shown with an "Early" tag: real, but not yet used in production. */
   early?: boolean;
-  code?: { filename: string; source: string };
+  /** File name over the code sample; the sample itself is written in src/pages/index.tscl so it's highlighted at build. */
+  file?: string;
   command?: string;
   packages?: { name: string; desc: string }[];
   /** The rest of the published packages, by name only. */
   morePackages?: string[];
   allPackages?: Link;
-  /** A part big enough for its own tile, shown right after this one. */
-  spotlight?: Framework;
 };
 
 export type Project = { name: string; description: string; links: Link[]; note?: string };
@@ -84,16 +83,7 @@ export const frameworks: Framework[] = [
     summary:
       "A web framework that compiles templates to plain server HTML and ships JavaScript only for the interactive islands. SSR, SSG and CSR from one component model, on Vite, with type-checked props and errors that name the file, line and column.",
     npm: "clarusjs",
-    code: {
-      filename: "click-counter.tscl",
-      source: `<script lang="ts">
-  const { start = 0 } = props<{ start?: number }>()
-  let count = state(start)
-  function add() { count++ }
-</script>
-
-<button (click)="add()">Clicked {{ count }} times</button>`,
-    },
+    file: "click-counter.tscl",
     command: "npm add clarusjs",
     packages: [
       { name: "@clarusjs/content", desc: "Markdown pages with frontmatter, layouts and components" },
@@ -116,18 +106,7 @@ export const frameworks: Framework[] = [
     summary:
       "A production-grade, decorator-driven Node.js framework for TypeScript. NestJS ergonomics without the weight: dependency injection, modules and generators, end-to-end types from Zod and Vite, and your choice of Express, Fastify or h3 underneath.",
     command: "npx @forinda/kickjs-cli new my-api",
-    code: {
-      filename: "hello.controller.ts",
-      source: `@Controller()
-export class HelloController {
-  @Autowired() private readonly hello!: HelloService
-
-  @Get('/')
-  index(ctx: Ctx<KickRoutes.HelloController['index']>) {
-    return this.hello.greet('World')
-  }
-}`,
-    },
+    file: "hello.controller.ts",
     npm: "@forinda/kickjs",
     packages: [
       { name: "@forinda/kickjs", desc: "Core: DI, decorators, pluggable HTTP runtimes" },
@@ -142,37 +121,6 @@ export class HelloController {
       "devtools-kit", "queue", "mcp", "grpc", "inertia", "storage", "lint", "cli-kit",
     ].map((p) => `@forinda/kickjs-${p}`),
     allPackages: { label: "All 22 packages", href: "https://kickjs.app" },
-    spotlight: {
-      name: "kick/db",
-      id: "kick-db",
-      tagline: "The KickJS ORM",
-      summary:
-        "A code-first schema, fully typed queries, and migrations generated from schema changes, on PostgreSQL, MySQL or SQLite. Comes with guides for moving from Prisma, Drizzle, TypeORM or Sequelize.",
-      npm: "@forinda/kickjs-db",
-      command: "kick add db",
-      code: {
-        filename: "db.ts",
-        source: `const users = table('users', {
-  id: uuid().primaryKey().defaultRandom(),
-  email: varchar(255).notNull().unique(),
-  createdAt: timestamp().notNull().defaultNow(),
-})
-
-const db = createDbClient({
-  schema: { users },
-  dialect: pgDialect({ pool }),
-})
-
-const user = await db.query.users.findFirst({
-  where: (_u, eb) => eb('email', '=', 'a@b.com'),
-})
-// { id: string; email: string; createdAt: Date } | undefined`,
-      },
-      links: [
-        { label: "Docs", href: "https://kickjs.app/guide/database" },
-        { label: "GitHub", href: "https://github.com/forinda/kick-js/tree/main/packages/db" },
-      ],
-    },
     links: [
       { label: "Docs", href: "https://kickjs.app" },
       { label: "GitHub", href: "https://github.com/forinda/kick-js" },
@@ -190,6 +138,22 @@ const user = await db.query.users.findFirst({
     ],
   },
 ];
+
+/** kick/db, the KickJS ORM: big enough for its own tile, after KickJS. */
+export const kickDb: Framework = {
+  name: "kick/db",
+  id: "kick-db",
+  tagline: "The KickJS ORM",
+  summary:
+    "A code-first schema, fully typed queries, and migrations generated from schema changes, on PostgreSQL, MySQL or SQLite. Comes with guides for moving from Prisma, Drizzle, TypeORM or Sequelize.",
+  npm: "@forinda/kickjs-db",
+  command: "kick add db",
+  file: "db.ts",
+  links: [
+    { label: "Docs", href: "https://kickjs.app/guide/database" },
+    { label: "GitHub", href: "https://github.com/forinda/kick-js/tree/main/packages/db" },
+  ],
+};
 
 export const builtOn: Project[] = [
   {

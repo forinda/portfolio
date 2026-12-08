@@ -234,6 +234,13 @@ if (gtagId) {
   // clarusjs lists its nine add-on packages.
   const clarus = home.slice(home.indexOf('id="clarusjs"'), home.indexOf('id="kickjs"'));
   assert.equal(new Set(clarus.match(/@clarusjs\/[a-z-]+/g)).size, 9, "clarusjs card names its 9 packages");
+  // Code samples are highlighted at build (highlightTemplates), with the same light/dark Shiki colours as articles.
+  for (const [id, panel] of [["clarusjs", clarus], ["kickjs", kick], ["kick-db", db]]) {
+    assert.match(panel, /<pre[^>]*class="[^"]*shiki[\s\S]*?--shiki-dark:/, `${id} code sample is highlighted`);
+  }
+  assert.ok(text(clarus).replace(/&#123;/g, "{").replace(/&#125;/g, "}").includes("Clicked {{ count }} times"), "clarusjs sample shows its template braces as text");
+  const css = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
+  assert.match(css, /(^|[},])pre code span{color:var\(--shiki-light\)/, "Shiki colours apply to every code block");
 }
 
 // Task 8: not-found page (Netlify serves 404.html for unknown paths)

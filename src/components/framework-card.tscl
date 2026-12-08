@@ -25,10 +25,11 @@
     <link-list [links]="framework.links" />
   </div>
   <div class="flex min-w-0 flex-col gap-6">
-    @if (framework.code) {
+    @if (framework.file) {
+      {{-- The sample is the card's content: a <pre><code verbatim lang> block, highlighted at build by highlightTemplates(). --}}
       <figure class="code-panel overflow-hidden border border-rule bg-paper">
-        <figcaption class="border-b border-rule px-4 py-2 font-mono text-xs text-ink-muted">{{ framework.code.filename }}</figcaption>
-        <pre class="overflow-x-auto p-4 font-mono text-[0.6875rem] leading-relaxed sm:text-[0.8125rem]"><code>{{ framework.code.source }}</code></pre>
+        <figcaption class="border-b border-rule px-4 py-2 font-mono text-xs text-ink-muted">{{ framework.file }}</figcaption>
+        <slot />
       </figure>
     }
     @if (framework.command) {

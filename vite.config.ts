@@ -1,11 +1,13 @@
 import tailwindcss from "@tailwindcss/vite";
-import markdown from "@clarusjs/content";
+import markdown, { highlightTemplates } from "@clarusjs/content";
 import clarusjs from "clarusjs/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
     tailwindcss(),
+    // Code samples in .tscl templates (<pre><code verbatim lang>), highlighted at build like the articles' code.
+    highlightTemplates(),
     clarusjs({
       // Static pages; on Netlify, redirects become real 301s.
       adapter: "netlify",
