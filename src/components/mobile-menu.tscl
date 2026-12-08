@@ -46,7 +46,7 @@
     aria-controls="mobile-menu"
     class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink"
   >
-    <icon name="lucide:menu" class="size-6" />
+    <icon name="lucide:menu" class="size-5" />
   </button>
 
   @if (open) {
@@ -59,7 +59,7 @@
           aria-label="Close menu"
           class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink"
         >
-          <icon name="lucide:x" class="size-6" />
+          <icon name="lucide:x" class="size-5" />
         </button>
       </div>
       <nav aria-label="Mobile" class="container-x">
