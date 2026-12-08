@@ -1,0 +1,14 @@
+{{-- Share links work without JavaScript; copy and the native share sheet are a small island. --}}
+@input url: string
+@input title: string
+
+<div role="group" aria-label="Share this article" class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+  <span class="text-ink-muted">Share</span>
+  <ul class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+    <li><a [href]="'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url)" target="_blank" rel="noopener noreferrer" class="link">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>
+    <li><a [href]="'https://x.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url)" target="_blank" rel="noopener noreferrer" class="link">X<span class="sr-only"> (opens in a new tab)</span></a></li>
+    <li><a [href]="'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url)" target="_blank" rel="noopener noreferrer" class="link">WhatsApp<span class="sr-only"> (opens in a new tab)</span></a></li>
+    <li><a [href]="'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)" target="_blank" rel="noopener noreferrer" class="link">Facebook<span class="sr-only"> (opens in a new tab)</span></a></li>
+    <li><share-actions [url]="url" [title]="title" /></li>
+  </ul>
+</div>

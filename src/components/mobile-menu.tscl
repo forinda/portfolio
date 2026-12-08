@@ -1,0 +1,76 @@
+{{-- The menu button and full-screen menu on small screens. The desktop nav is plain HTML in the navbar. --}}
+<script lang="ts">
+  import { browser, onDispose } from 'clarusjs/runtime'
+  const { items } = props<{ items: { label: string; href: string }[] }>()
+  let open = state(false)
+
+  function show() {
+    open = true
+    document.body.style.overflow = 'hidden'
+    queueMicrotask(() => document.getElementById('mobile-menu-close')?.focus())
+  }
+
+  function hide(refocus = true) {
+    open = false
+    document.body.style.overflow = ''
+    if (refocus) document.getElementById('mobile-menu-open')?.focus()
+  }
+
+  if (browser) {
+    const onKey = (event: KeyboardEvent) => {
+      if (!open) return
+      if (event.key === 'Escape') return hide()
+      // Keep Tab inside the dialog: wrap from the last link to the close button and back.
+      if (event.key !== 'Tab') return
+      const focusable = document.querySelectorAll<HTMLElement>('#mobile-menu button, #mobile-menu a[href]')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const inside = document.activeElement instanceof Node && document.getElementById('mobile-menu')?.contains(document.activeElement)
+      if (event.shiftKey ? document.activeElement === first || !inside : document.activeElement === last || !inside) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first)?.focus()
+      }
+    }
+    addEventListener('keydown', onKey)
+    onDispose(() => removeEventListener('keydown', onKey))
+  }
+</script>
+
+<div class="flex md:hidden">
+  <button
+    id="mobile-menu-open"
+    type="button"
+    (click)="show()"
+    aria-label="Open menu"
+    [aria-expanded]="open ? 'true' : 'false'"
+    aria-controls="mobile-menu"
+    class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink"
+  >
+    <icon name="lucide:menu" class="size-5" />
+  </button>
+
+  @if (open) {
+    <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" class="fixed inset-0 z-50 flex flex-col bg-paper">
+      <div class="container-x flex justify-end py-4">
+        <button
+          id="mobile-menu-close"
+          type="button"
+          (click)="hide()"
+          aria-label="Close menu"
+          class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink"
+        >
+          <icon name="lucide:x" class="size-5" />
+        </button>
+      </div>
+      <nav aria-label="Mobile" class="container-x">
+        <ul class="flex flex-col">
+          @for (item of items; track item.href) {
+            <li class="border-t border-rule last:border-b">
+              <a [href]="item.href" (click)="hide(false)" class="block py-4 font-serif text-3xl">{{ item.label }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  }
+</div>

@@ -1,0 +1,15 @@
+@import { clientWork } from '../data/content.ts'
+
+<section-block id="client-work" title="Client work and earlier projects">
+  <ul class="bento">
+    @for (item of clientWork; track item.name) {
+      <li class="tile flex flex-col gap-2 lg:col-span-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h3 class="font-serif text-2xl"><a [href]="item.href" target="_blank" rel="noopener noreferrer" class="link">{{ item.name }}<span aria-hidden="true"> ↗</span></a></h3>
+          <p class="text-sm text-ink-muted">{{ item.role }}</p>
+        </div>
+        <p class="max-w-[60ch] text-sm leading-relaxed text-ink-muted">{{ item.description }}</p>
+      </li>
+    }
+  </ul>
+</section-block>

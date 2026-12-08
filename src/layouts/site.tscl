@@ -1,0 +1,38 @@
+{{-- The document around every page: fonts, theme before first paint, header, footer and site-wide islands. --}}
+@import '../styles/site.css'
+@import { GTAG_ID } from '../lib/analytics.ts'
+@input title: string
+@input description: string = ''
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script inline>
+      (function(){try{var t=localStorage.getItem("theme");if(t==="light"){document.documentElement.classList.add("light")}else if(t==="dark"||window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.classList.add("dark")}}catch(e){}})()
+    </script>
+    {{-- Feeds the tiles' pointer mesh (site.css .tile::before) its position. --}}
+    <script inline>
+      document.addEventListener("pointermove",function(e){var t=e.target.closest&&e.target.closest(".tile");if(!t)return;var r=t.getBoundingClientRect();t.style.setProperty("--mx",e.clientX-r.left+"px");t.style.setProperty("--my",e.clientY-r.top+"px")},{passive:true})
+    </script>
+    {{-- Self-hosted fonts (src/styles/fonts.css): the two every page paints first start downloading at once. --}}
+    <link rel="preload" href="/fonts/ibm-plex-sans-normal-400-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{{ title }}</title>
+    @if (description) {
+      <meta name="description" [content]="description" />
+      <meta name="twitter:description" [content]="description" />
+    }
+    <meta name="twitter:title" [content]="title" />
+  </head>
+  <body>
+    <site-header />
+    <main><slot /></main>
+    <site-footer />
+    <back-to-top />
+    @if (GTAG_ID) {
+      <consent-banner />
+    }
+  </body>
+</html>

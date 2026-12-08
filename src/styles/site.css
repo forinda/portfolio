@@ -1,0 +1,467 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #f4f5fa;
+  --ink: #14172e;
+  --ink-muted: #545877;
+  --rule-strong: #14172e;
+  --rule: #dcdfee;
+  --accent: #3b3fc4;
+  --tile: #ffffff;
+  --star: rgb(59 63 170 / 0.75);
+  --star-size: 1.8;
+  /* Each flagship framework's star colour */
+  --star-clarusjs: #0e7c86;
+  --star-kickjs: #b45309;
+  --star-z-ui: #6d4ed8;
+  color-scheme: light;
+}
+
+/* Without JavaScript the OS setting still picks dark; a stored "light" choice adds .light to opt out. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --paper: #0c0f22;
+    --ink: #e8e9f5;
+    --ink-muted: #a3a7c7;
+    --rule-strong: #e8e9f5;
+    --rule: #252a4a;
+    --accent: #9aa8ff;
+    --tile: #12162c;
+    --star: rgb(255 255 255 / 0.85);
+  --star-size: 1;
+    --star-clarusjs: #4fd1c5;
+    --star-kickjs: #f6ad55;
+    --star-z-ui: #a78bfa;
+    color-scheme: dark;
+  }
+
+  :root:not(.light) .prose pre code span {
+    color: var(--shiki-dark);
+  }
+}
+
+/* The theme toggle's sun icon and "Switch to light theme" label show in dark mode, the moon and its label in light. */
+:root:not(.dark) .theme-dark-only,
+.dark .theme-light-only {
+  display: none;
+}
+
+/* Without JavaScript there is no .dark class, so the OS setting decides (after the rule above, to win over it). */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .theme-light-only {
+    display: none;
+  }
+
+  :root:not(.light) .theme-dark-only {
+    display: revert;
+  }
+}
+
+.dark {
+  --paper: #0c0f22;
+  --ink: #e8e9f5;
+  --ink-muted: #a3a7c7;
+  --rule-strong: #e8e9f5;
+  --rule: #252a4a;
+  --accent: #9aa8ff;
+  --tile: #12162c;
+  --star: rgb(255 255 255 / 0.85);
+  --star-size: 1;
+  --star-clarusjs: #4fd1c5;
+  --star-kickjs: #f6ad55;
+  --star-z-ui: #a78bfa;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule-strong: var(--rule-strong);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-tile: var(--tile);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* The star field: two fixed layers of dots behind the page, tiled at sizes that don't line up so the pattern doesn't
+   visibly repeat. They twinkle out of step; by day they read as a printed star chart, at night as stars. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background-image:
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 23px 41px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 171px 113px, var(--star), transparent),
+    radial-gradient(calc(1.5px * var(--star-size)) calc(1.5px * var(--star-size)) at 97px 251px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 263px 199px, var(--star), transparent);
+  background-size: 293px 307px;
+  animation: twinkle 7s ease-in-out infinite;
+}
+
+body::after {
+  background-image:
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 61px 139px, var(--star), transparent),
+    radial-gradient(calc(1.5px * var(--star-size)) calc(1.5px * var(--star-size)) at 349px 67px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 211px 373px, var(--star), transparent),
+    radial-gradient(calc(2px * var(--star-size)) calc(2px * var(--star-size)) at 409px 283px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 137px 431px, var(--star), transparent);
+  background-size: 457px 467px;
+  animation: twinkle 11s ease-in-out -4s infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Work: a bento grid. One column on phones. On wide screens clarusjs and KickJS each span the row (two columns
+   inside); z-ui and the tools stack on the left beside the taller "Built on them"; teaching closes the grid.
+   DOM order is reading order. */
+.bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width >= 64rem) {
+  .bento {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .bento > #clarusjs,
+  .bento > #kickjs,
+  .bento > .tile-teaching {
+    grid-column: span 12;
+  }
+  .bento > #z-ui,
+  .bento > .tile-tools {
+    grid-column: span 5;
+  }
+  .bento > .tile-built-on {
+    grid-column: span 7;
+    grid-row: span 2;
+  }
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  border: 1px solid var(--rule);
+  background: var(--tile);
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+@media (width >= 48rem) {
+  .tile {
+    padding: 2rem;
+  }
+}
+
+/* Under the pointer, a fine mesh in the tile's star colour shows through a soft circle that follows it. The position
+   comes from the layout's inline script (--mx, --my); only on devices that hover. */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  --mesh: color-mix(in oklab, var(--star-color, var(--accent)) 28%, transparent);
+  background-image:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--star-color, var(--accent)) 10%, transparent), transparent 60%),
+    linear-gradient(var(--mesh) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mesh) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    22px 22px,
+    22px 22px;
+  mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 75%);
+}
+
+@media (hover: hover) {
+  .tile:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Flagships rank above the project groups: rounder, and their border takes a little of their star colour. */
+.tile-framework {
+  border-radius: 20px;
+  border-color: color-mix(in oklab, var(--star-color) 30%, var(--rule));
+}
+
+#clarusjs {
+  --star-color: var(--star-clarusjs);
+}
+#kickjs {
+  --star-color: var(--star-kickjs);
+}
+#z-ui {
+  --star-color: var(--star-z-ui);
+}
+
+.tile-star {
+  color: var(--star-color);
+}
+
+.tile .code-panel {
+  border-radius: 10px;
+}
+
+/* The consent banner sits where back-to-top does; the button steps aside until a choice is made. */
+body:has([aria-label="Analytics consent"]) .back-to-top {
+  visibility: hidden;
+}
+
+/* The button is the click target, not its icon: clarusjs replays a lazy island's first click with
+   target.click(), which SVG elements don't have. */
+button svg {
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.link:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  /* Long inline code and bare URLs break instead of widening the page on phones (code blocks scroll instead). */
+  overflow-wrap: anywhere;
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2,
+.prose h3 {
+  font-family: var(--font-serif);
+}
+
+.prose h2 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  margin-top: 2.2em;
+}
+
+.prose h3 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  margin-top: 1.8em;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.6em;
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  transition: text-decoration-color 0.15s ease;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+.prose ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--rule-strong);
+  padding-left: 1em;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.prose hr {
+  border-color: var(--rule);
+  margin-block: 2.5em;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5em 1em 0.5em 0;
+  text-align: left;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: color-mix(in oklab, var(--rule) 45%, transparent);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+/* Heading permalinks: there for whoever wants a link, visible on hover or keyboard focus. */
+.prose .header-anchor {
+  margin-left: 0.25em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.prose :is(h2, h3):hover .header-anchor,
+.prose .header-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Code blocks from @clarusjs/content: <div class="code-block"> with an optional title, a language label,
+   Shiki's <pre> and a copy button island. */
+.prose .code-block {
+  position: relative;
+  border: 1px solid var(--rule);
+}
+
+.prose .code-title {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.prose .code-block > .lang {
+  display: none;
+}
+
+.prose .code-block .copy-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.prose .code-block:has(> .code-title) .copy-button {
+  top: 0.35rem;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem 3rem 1rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.prose pre code span {
+  color: var(--shiki-light);
+}
+
+.dark .prose pre code span {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body::before,
+  body::after {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* The page column every section shares (was the `container` class string in React). */
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1080px;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}

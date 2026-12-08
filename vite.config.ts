@@ -1,40 +1,37 @@
-import mdx from "@mdx-js/rollup";
-import netlifyReactRouter from "@netlify/vite-plugin-react-router";
-import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import rehypeMdxToc from "rehype-mdx-toc";
-import rehypePrettyCode from "rehype-pretty-code";
-import rehypeSlug from "rehype-slug";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
-import remarkMdxFrontmatter from "remark-mdx-frontmatter";
+import markdown from "@clarusjs/content";
+import clarusjs from "clarusjs/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    {
-      enforce: "pre",
-      ...mdx({
-        // GFM for the tables in articles.
-        remarkPlugins: [remarkGfm, remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }]],
-        rehypePlugins: [
-          rehypeSlug,
-          [rehypeMdxToc, { name: "toc" }],
-          [
-            rehypePrettyCode,
-            { theme: { light: "github-light", dark: "github-dark-dimmed" }, keepBackground: false },
-          ],
+    clarusjs({
+      // Static pages; on Netlify, redirects become real 301s.
+      adapter: "netlify",
+      // Canonical URLs, social cards, sitemap.xml and robots.txt.
+      site: { url: "https://forindadev.netlify.app", name: "Felix Orinda", image: "/forinda.png" },
+      head: {
+        titleTemplate: "%s | Felix Orinda",
+        tags: [
+          ["link", { rel: "icon", href: "/favicon.ico" }],
+          ["meta", { name: "author", content: "Felix Orinda" }],
+          ["meta", { property: "og:locale", content: "en_US" }],
+          // public/forinda.png, the site.image clarusjs puts in og:image
+          ["meta", { property: "og:image:width", content: "1200" }],
+          ["meta", { property: "og:image:height", content: "630" }],
         ],
-      }),
-    },
-    reactRouter(),
-    netlifyReactRouter(),
+      },
+      // Written after vite build by scripts/write-feeds.ts, so the link check can't see them yet.
+      links: { ignore: ["/articles/rss.xml", "/llms.txt"] },
+      // Articles: src/pages/articles/*.md, rendered in the article layout, each code block with a copy button.
+      sources: [
+        markdown({
+          layout: "/src/layouts/article.tscl",
+          components: "/src/components",
+          copy: { tag: "copy-button", from: "/src/components/copy-button.tscl" },
+        }),
+      ],
+    }),
   ],
-  resolve: {
-    tsconfigPaths: true,
-  },
-  server: {
-    port: 3000,
-  },
 });

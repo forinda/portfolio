@@ -1,0 +1,30 @@
+@import { awards, certifications, education } from '../data/content.ts'
+
+<section-block id="education" title="Education and certifications">
+  <div class="bento">
+    <div class="tile flex flex-col gap-2 lg:col-span-5">
+      <h3 class="font-serif text-2xl">{{ education.degree }}</h3>
+      <p class="text-ink-muted">{{ education.school }}, {{ education.years }}</p>
+      <p class="text-sm text-ink-muted">Focus: {{ education.focus.join(', ') }}</p>
+    </div>
+    <div class="tile flex flex-col gap-3 lg:col-span-3">
+      <h3 class="font-serif text-2xl">Awards</h3>
+      <ul class="flex flex-col gap-3">
+        @for (award of awards; track award.name) {
+          <li>
+            <p class="text-sm font-semibold">{{ award.name }}</p>
+            <p class="text-sm text-ink-muted">{{ award.detail }}</p>
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="tile flex flex-col gap-3 lg:col-span-4">
+      <h3 class="font-serif text-2xl">Certifications</h3>
+      <ul class="flex flex-col gap-2">
+        @for (certification of certifications; track certification) {
+          <li class="text-sm">{{ certification }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+</section-block>

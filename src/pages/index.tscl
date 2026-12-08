@@ -1,0 +1,29 @@
+@import siteLayout from '../layouts/site.tscl'
+@import { builtOn, frameworks, personJsonLd, teaching, tools } from '../data/content.ts'
+@input downloads: Record<string, number | null>
+
+<site-layout [title]="'Software Engineer'" [description]="'Kenyan software engineer building frameworks in the open: clarusjs, KickJS and z-ui. Software engineer at Datawise Africa.'">
+  <cl-head>
+    <meta name="keywords" content="Felix Orinda, Software Engineer, clarusjs, KickJS, z-ui, Zig, Node.js, TypeScript, Kenya" />
+    <script type="application/ld+json">{{ personJsonLd }}</script>
+  </cl-head>
+  <site-hero />
+
+  <section-block id="work" title="Frameworks">
+    <div class="bento">
+      @for (framework of frameworks; track framework.name) {
+        <framework-card [framework]="framework" [downloads]="downloads[framework.name] ?? null" />
+      }
+      <project-list [title]="'Built on them'" [projects]="builtOn" [tile]="'tile-built-on'" />
+      <project-list [title]="'Tools and products'" [projects]="tools" [tile]="'tile-tools'" />
+      <project-list [title]="'Teaching'" [projects]="teaching" [tile]="'tile-teaching'" />
+    </div>
+  </section-block>
+
+  <writing-section />
+  <about-section />
+  <experience-section />
+  <client-work-section />
+  <education-section />
+  <contact-section />
+</site-layout>

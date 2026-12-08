@@ -1,0 +1,30 @@
+{{-- Copies `text`, or, with no text, the code in the .code-block it sits in (Markdown code blocks).
+Loads its code on first click (attach="interaction" where it is used). --}}
+<script lang="ts">
+  const { text = '', label = 'Copy code' } = props<{ text?: string; label?: string }>()
+  let copied = state(false)
+
+  async function copy(button: Element) {
+    const value = text || (button.closest('.code-block, figure, [data-copy]')?.querySelector('code')?.textContent ?? '')
+    try {
+      await navigator.clipboard.writeText(value)
+      copied = true
+      setTimeout(() => {
+        copied = false
+      }, 2000)
+    } catch {
+      // Clipboard blocked: the text stays visible and selectable.
+    }
+  }
+</script>
+
+<span class="copy-button inline-flex">
+  <button type="button" (click)="copy($event.currentTarget)" [aria-label]="label" class="text-ink-muted transition-colors hover:text-ink">
+    @if (copied) {
+      <icon name="lucide:check" class="size-4" />
+    } @else {
+      <icon name="lucide:copy" class="size-4" />
+    }
+  </button>
+  <span class="sr-only" aria-live="polite">@if (copied) {Copied}</span>
+</span>

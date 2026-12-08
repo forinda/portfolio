@@ -1,0 +1,11 @@
+@import { hero } from '../data/content.ts'
+
+<section aria-labelledby="intro-title" class="container-x flex flex-col gap-6 pt-12 pb-16 md:pt-20 md:pb-24">
+  <h1 id="intro-title" class="max-w-[20ch] font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.08]">{{ hero.statement }}</h1>
+  <p class="max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink-muted">{{ hero.intro }}</p>
+  <p class="text-sm text-ink-muted">
+    <a href="https://clarusjs.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-rule px-3 py-1.5 transition-colors hover:border-ink hover:text-ink">
+      <span aria-hidden="true">◆</span> This site is built with clarusjs<span aria-hidden="true"> ↗</span>
+    </a>
+  </p>
+</section>

@@ -1,0 +1,214 @@
+// Checks the built site in dist/client. Run after `pnpm build`: `pnpm check:dist`.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { readdirSync } from "node:fs";
+
+const DIST = join(import.meta.dirname, "..", "dist", "client");
+const SITE = "https://forindadev.netlify.app";
+
+/** Visible text, tags removed and whitespace collapsed. */
+export function text(html: string): string {
+  return html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+}
+
+export function read(path: string): string {
+  const file = join(DIST, path);
+  assert.ok(existsSync(file), `missing dist/client/${path}`);
+  return readFileSync(file, "utf8");
+}
+
+// Task 1: skeleton
+const home = read("index.html");
+assert.match(home, /<meta name="generator" content="clarusjs">/);
+assert.ok(read("sitemap.xml").includes(`${SITE}/`), "sitemap uses the site URL");
+assert.ok(read("robots.txt").includes(`Sitemap: ${SITE}/sitemap.xml`), "robots points at the sitemap");
+
+// Task 4: layout, theme, analytics
+for (const href of ["/#work", "/articles", "/#about", "/#experience", "/#contact"]) {
+  assert.ok(home.includes(`href="${href}"`), `nav links to ${href}`);
+}
+assert.match(home, /<nav[^>]*aria-label="Primary"/);
+// Both icons and labels are in the HTML; CSS shows the one for the current theme, so it's right before any script runs.
+for (const [cls, label] of [["theme-dark-only", "Switch to light theme"], ["theme-light-only", "Switch to dark theme"]]) {
+  assert.match(home, new RegExp(`<span class="${cls} sr-only">${label}</span>`), `theme toggle label: ${label}`);
+  assert.match(home, new RegExp(`<svg [^>]*class="${cls} `), `theme toggle icon: ${cls}`);
+}
+assert.match(home, /localStorage\.getItem\("theme"\)/, "theme applied before first paint");
+assert.ok(text(home).includes("Built with clarusjs"), "footer credits clarusjs");
+// Without JavaScript: small screens still get the nav links, and the OS dark setting still applies.
+const noscript = home.match(/<noscript>([\s\S]*?)<\/noscript>/g)?.join("") ?? "";
+for (const href of ["/#work", "/articles", "/#about", "/#experience", "/#contact"]) {
+  assert.ok(noscript.includes(`href="${href}"`), `no-JS nav links to ${href}`);
+}
+assert.match(home, /classList\.add\("light"\)/, "a stored light choice beats the OS dark setting");
+// Fonts are self-hosted: no third-party font requests, and the first-paint fonts are preloaded.
+assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(home), "no Google Fonts requests");
+const preloads = [...home.matchAll(/<link rel="preload" href="(\/fonts\/[^"]+\.woff2)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
+assert.ok(preloads.length >= 2, "body and heading fonts preloaded");
+for (const font of preloads) assert.ok(existsSync(join(DIST, font)), `preloaded font exists: ${font}`);
+assert.match(home, /<link rel="stylesheet"[^>]*\.css/, "site stylesheet linked");
+const gtagId = process.env.VITE_GTAG_ID;
+if (gtagId) {
+  assert.ok(home.includes('gtag("consent","default"'), "consent defaults set");
+  assert.ok(home.includes(gtagId), "measurement id present");
+  assert.ok(home.includes("Analytics preferences"), "footer reopens the banner");
+} else {
+  assert.ok(!home.includes("gtag("), "no analytics without an id");
+  assert.ok(!home.includes("Analytics consent"), "no banner without an id");
+}
+
+// Task 5: homepage, framework-first
+{
+  const t = text(home);
+  const order = [
+    "Kenyan software engineer, making tools other developers build on.",
+    "This site is built with clarusjs",
+    "clarusjs", "KickJS", "z-ui",
+    "swala", "kzig", "clarusjs tooling", "kickjs-zed",
+    "formercial", "fordb", "fcms",
+    "learn-zig-with-forinda", "framework-patterns-js",
+    "About", "Experience", "Client work", "Education", "Contact",
+  ];
+  let at = 0;
+  for (const piece of order) {
+    const found = t.indexOf(piece, at);
+    assert.ok(found >= 0, `homepage shows "${piece}" after the previous section`);
+    at = found + piece.length;
+  }
+  const zui = home.slice(home.indexOf('id="z-ui"'), home.indexOf("</article>", home.indexOf('id="z-ui"')));
+  assert.ok(zui.length > 0 && text(zui).includes("Early"), "z-ui card is tagged Early");
+  assert.ok(!text(zui).includes("downloads"), "z-ui shows no download count");
+  const counts = t.match(/npm downloads\/month/g) ?? [];
+  assert.ok(counts.length <= 2, "at most two download counts");
+  for (const n of t.matchAll(/(\S+) npm downloads\/month/g)) assert.match(n[1], /^\d+(\.\d)?[kM]?$/, `count looks right: ${n[1]}`);
+  assert.ok(!/NaN|undefined|null npm/.test(t), "no broken values on the page");
+  for (const id of ["work", "about", "experience", "contact"]) assert.ok(home.includes(`id="${id}"`), `section #${id}`);
+  assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
+  assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
+  assert.ok(!t.includes("RTC SDK"), "RTC SDK is gone");
+  // Work section is a bento grid: frameworks and project groups are tiles, each framework marked with its star.
+  const work = home.slice(home.indexOf('id="work"'), home.indexOf("</section>", home.indexOf('id="work"')));
+  assert.match(work, /class="bento[" ]/, "work section is a bento grid");
+  assert.equal((work.match(/class="tile /g) ?? []).length, 6, "three framework tiles and three project-group tiles");
+  for (const id of ["clarusjs", "kickjs", "z-ui"]) assert.match(work, new RegExp(`id="${id}"[^>]*class="tile `), `${id} is a tile`);
+  // Every other homepage section is a bento grid of tiles too.
+  for (const [id, tiles] of [["writing", 3], ["about", 2], ["experience", 3], ["client-work", 4], ["education", 3], ["contact", 1]] as const) {
+    const start = home.indexOf(`id="${id}"`);
+    assert.ok(start >= 0, `section #${id}`);
+    const section = home.slice(start, home.indexOf("</section>", start));
+    assert.match(section, /class="bento[" ]/, `#${id} is a bento grid`);
+    assert.equal((section.match(/class="tile[" ]/g) ?? []).length, tiles, `#${id} has ${tiles} tiles`);
+  }
+}
+
+// Task 6: articles
+{
+  const SLUGS = [
+    "building-kickjs-for-the-world",
+    "kickjs-api-performance",
+    "kickjs-cron-jobs",
+    "kickjs-flags-contributors-assets",
+    "kickjs-realtime-websockets",
+    "kickjs-tasks-api-mongodb",
+  ];
+  const page = (slug: string) =>
+    existsSync(join(DIST, "articles", slug, "index.html")) ? read(`articles/${slug}/index.html`) : read(`articles/${slug}.html`);
+  const index = text(read("articles/index.html"));
+  for (const slug of SLUGS) {
+    const html = page(slug);
+    const title = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+    assert.ok(title && index.includes(text(title).trim()), `/articles lists ${slug}`);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}/articles/${slug}">`), `${slug} canonical`);
+    assert.ok(html.includes('"@type":"BlogPosting"'), `${slug} BlogPosting JSON-LD`);
+    assert.match(text(html), /Published \d{1,2} \w+ 2026/, `${slug} shows its date`);
+    assert.ok(html.includes("Share this article"), `${slug} share links`);
+    assert.ok(!html.includes("noindex"), `${slug} is indexable`);
+  }
+  const first = page("building-kickjs-for-the-world");
+  assert.ok(first.includes('aria-label="Contents"'), "table of contents");
+  assert.ok(first.includes("copy-button"), "code blocks get a copy button");
+  // Inbound #anchors keep working: every heading id the old React site had (legacy-anchors.json, taken from the
+  // live site before the switch) still exists, as a heading id or a legacy anchor.
+  const legacy: Record<string, string[]> = JSON.parse(readFileSync(join(import.meta.dirname, "legacy-anchors.json"), "utf8"));
+  assert.deepEqual(Object.keys(legacy).sort(), SLUGS);
+  for (const [slug, ids] of Object.entries(legacy)) {
+    const html = page(slug);
+    for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}#${id} still resolves`);
+  }
+  const css = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
+  const faces = [...css.matchAll(/@font-face\s*{[^}]*}/g)].map((m) => m[0]);
+  for (const family of ["Newsreader", "IBM Plex Sans", "IBM Plex Mono"]) {
+    assert.ok(faces.some((f) => f.includes(family)), `@font-face for ${family}`);
+  }
+  for (const url of css.matchAll(/url\(["']?(\/fonts\/[^"')]+)["']?\)/g)) assert.ok(existsSync(join(DIST, url[1])), `font file ${url[1]}`);
+  assert.ok(faces.every((f) => f.includes("font-display:swap") || f.includes("font-display: swap")), "fonts swap in");
+  assert.match(css, /prefers-color-scheme:\s*dark\)\s*{\s*:root:not\(\.light\)\s*{[^}]*--paper/, "OS dark mode works without JS");
+  assert.match(css, /body:has\(\[aria-label="?Analytics(\\)? consent"?\]\) \.back-to-top\s*{[^}]*visibility:\s*hidden/, "back-to-top steps aside while the consent banner shows");
+  assert.match(css, /:root:not\(\.dark\) \.theme-dark-only[^{]*{\s*display:\s*none/, "light theme hides the dark-only toggle parts");
+  assert.match(css, /prefers-color-scheme:\s*dark\)\s*{[\s\S]*?:root:not\(\.light\) \.theme-light-only[^{]*{\s*display:\s*none/, "OS dark shows the dark-only toggle parts");
+  // Star field: CSS only, still when the visitor asks for reduced motion.
+  assert.match(css, /body:before{[^}]*radial-gradient|body::before\s*{[^}]*radial-gradient/, "star field behind the page");
+  assert.match(css, /@keyframes twinkle/, "stars twinkle");
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)\s*{[\s\S]*?body:(:)?before,\s*body:(:)?after\s*{[^}]*animation:\s*none/, "no twinkle with reduced motion");
+  assert.match(css, /\.prose{[^}]*overflow-wrap:\s*anywhere|\.prose\s*{[^}]*overflow-wrap:\s*anywhere/, "long words and URLs in articles wrap on phones");
+  // Tiles: a mesh revealed in a circle that follows the pointer (position from a tiny inline script, no island).
+  assert.match(css, /\.tile:(:)?before{[^}]*mask-image:[^}]*radial-gradient\([^)]*var\(--mx/, "tile mesh follows the pointer");
+  assert.match(home, /closest\("\.tile"\)[\s\S]*setProperty\("--mx"/, "pointer position script");
+  assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
+  assert.ok(text(home).includes("Writing"), "homepage Writing section");
+  assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
+}
+
+// Task 7: feeds, and absolute URLs everywhere
+{
+  const rss = read("articles/rss.xml");
+  const items = [...rss.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]).slice(1);
+  assert.equal(items.length, 6, "RSS lists every published article");
+  for (const url of items) {
+    assert.ok(url.startsWith(`${SITE}/articles/`), `RSS link is absolute: ${url}`);
+    const slug = url.slice(`${SITE}/articles/`.length);
+    assert.ok(!read(`articles/${slug}/index.html`).includes('content="noindex"'), `RSS has no drafts: ${slug}`);
+  }
+  assert.ok(read("articles/index.html").includes('<link rel="alternate" type="application/rss+xml" title="Felix Orinda: Articles" href="/articles/rss.xml">'), "articles page advertises the feed");
+  assert.ok(home.includes('<meta name="author" content="Felix Orinda">'), "author meta");
+  assert.match(home, /<meta name="keywords" content="[^"]*clarusjs[^"]*">/, "home keywords");
+  const llms = read("llms.txt");
+  assert.ok(llms.includes("## Frameworks") && llms.includes(`${SITE}/articles/`), "llms.txt lists frameworks and articles");
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? files(join(dir, e.name)) : /\.(html|xml|txt)$/.test(e.name) ? [join(dir, e.name)] : [],
+    );
+  // URLs the site itself emits (links, canonical, cards, feeds) are absolute; articles may mention localhost in code.
+  for (const file of files(DIST)) {
+    const body = readFileSync(file, "utf8");
+    const bad = file.endsWith(".html") ? /(?:href|src|content)="[^"]*localhost/.test(body) : body.includes("localhost");
+    assert.ok(!bad, `no localhost URL in ${file}`);
+  }
+}
+
+// Social cards and sitemap dates (parity with the old app/utils/seo.ts and sitemap)
+{
+  for (const html of [home, read("articles/kickjs-cron-jobs/index.html")]) {
+    assert.ok(html.includes('<meta property="og:locale" content="en_US">'), "og:locale");
+    assert.ok(html.includes('<meta property="og:image:width" content="1200">'), "og:image:width");
+    assert.ok(html.includes('<meta property="og:image:height" content="630">'), "og:image:height");
+    const og = (p: string) => html.match(new RegExp(`<meta property="${p}" content="([^"]*)">`))?.[1];
+    const tw = (n: string) => html.match(new RegExp(`<meta name="${n}" content="([^"]*)">`))?.[1];
+    assert.ok(og("og:title") && tw("twitter:title") === og("og:title"), "twitter:title matches og:title");
+    assert.ok(og("og:description") && tw("twitter:description") === og("og:description"), "twitter:description matches og:description");
+  }
+  // Each article's sitemap date is its own updated ?? published date, not the build or git date.
+  const sitemap = read("sitemap.xml");
+  const lastmod = (slug: string) => sitemap.match(new RegExp(`/articles/${slug}</loc><lastmod>([^<]+)</lastmod>`))?.[1];
+  for (const file of readdirSync(join(import.meta.dirname, "..", "src", "pages", "articles")).filter((f) => f.endsWith(".md"))) {
+    const fm = readFileSync(join(import.meta.dirname, "..", "src", "pages", "articles", file), "utf8").split("---")[1];
+    const date = (fm.match(/^updated:\s*(\S+)/m) ?? fm.match(/^published:\s*(\S+)/m))?.[1];
+    assert.equal(lastmod(file.slice(0, -3)), date, `sitemap lastmod for ${file}`);
+  }
+}
+
+// Task 8: not-found page (Netlify serves 404.html for unknown paths)
+assert.ok(text(read("404.html")).includes("Page not found"), "404 page");
+
+console.log("dist checks passed");

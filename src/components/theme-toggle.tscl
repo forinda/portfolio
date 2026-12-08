@@ -1,0 +1,43 @@
+{{-- Light or dark. The layout's inline script applies the saved choice (or the OS setting) before first paint;
+this follows the OS until the visitor picks, then remembers the pick in localStorage. --}}
+<script lang="ts">
+  import { browser, onDispose } from 'clarusjs/runtime'
+
+  // Which icon and label show is CSS's job (site.css, .theme-dark-only / .theme-light-only), so the server HTML is
+  // right before this script runs. This only flips the classes and remembers the choice.
+  function stored(): string | null {
+    try {
+      return localStorage.getItem('theme')
+    } catch {
+      return null
+    }
+  }
+
+  function toggle() {
+    const dark = !document.documentElement.classList.contains('dark')
+    document.documentElement.classList.toggle('dark', dark)
+    // .light overrides the OS dark setting in CSS (which also works without JavaScript).
+    document.documentElement.classList.toggle('light', !dark)
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light')
+    } catch {
+      // Storage blocked (private mode): the theme still applies for this visit.
+    }
+  }
+
+  if (browser) {
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const follow = (event: MediaQueryListEvent) => {
+      if (!stored()) document.documentElement.classList.toggle('dark', event.matches)
+    }
+    media.addEventListener('change', follow)
+    onDispose(() => media.removeEventListener('change', follow))
+  }
+</script>
+
+<button type="button" (click)="toggle()" class="-m-2 flex p-2 text-ink-muted transition-colors hover:text-ink">
+  <span class="theme-dark-only sr-only">Switch to light theme</span>
+  <span class="theme-light-only sr-only">Switch to dark theme</span>
+  <icon name="lucide:sun" class="theme-dark-only size-5" />
+  <icon name="lucide:moon" class="theme-light-only size-5" />
+</button>

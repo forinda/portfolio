@@ -1,0 +1,6 @@
+{{-- Footer button that reopens the consent banner. --}}
+<script lang="ts">
+  import { openConsentBanner } from '../lib/analytics.ts'
+</script>
+
+<button type="button" (click)="openConsentBanner()" class="link">Analytics preferences</button>

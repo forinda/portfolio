@@ -1,0 +1,8 @@
+@import type { Link } from '../data/content.ts'
+@input links: Link[]
+
+<ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+  @for (link of links; track link.href) {
+    <li><a [href]="link.href" target="_blank" rel="noopener noreferrer" class="link">{{ link.label }}<span aria-hidden="true"> ↗</span></a></li>
+  }
+</ul>

@@ -1,0 +1,31 @@
+{{-- The sticky header. Links are plain HTML; only the theme toggle and the mobile menu are islands. --}}
+@import { navItems } from '../data/nav.ts'
+
+<header id="top" class="sticky top-0 z-40 border-b border-rule bg-paper">
+  <div class="container-x flex items-center justify-between py-4">
+    <a href="/" class="font-serif text-xl">Felix Orinda</a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex gap-8 text-sm">
+        @for (item of navItems; track item.href) {
+          <li><a [href]="item.href" class="text-ink-muted transition-colors hover:text-ink">{{ item.label }}</a></li>
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-5">
+      <theme-toggle />
+      <mobile-menu [items]="navItems" />
+    </div>
+  </div>
+  {{-- The mobile menu is an island; without JavaScript, small screens get the links as a plain row instead. --}}
+  <noscript>
+    <nav aria-label="Primary" class="container-x overflow-x-auto pb-3 md:hidden">
+      <ul class="flex gap-6 text-sm whitespace-nowrap">
+        @for (item of navItems; track item.href) {
+          <li><a [href]="item.href" class="text-ink-muted hover:text-ink">{{ item.label }}</a></li>
+        }
+      </ul>
+    </nav>
+  </noscript>
+</header>

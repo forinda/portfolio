@@ -1,0 +1,24 @@
+# Rebuilds the site on Netlify once a day so the npm download counts on the homepage stay fresh.
+# Needs a Netlify build hook URL in the repository secret NETLIFY_BUILD_HOOK.
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::NETLIFY_BUILD_HOOK is not set; skipping the rebuild."
+            exit 0
+          fi
+          curl -fsS -X POST -d '{}' "$HOOK"

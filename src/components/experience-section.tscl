@@ -1,0 +1,17 @@
+@import { experience } from '../data/content.ts'
+
+{{-- Newest first: the current role takes the row, the earlier ones half each. --}}
+<section-block id="experience" title="Experience">
+  <ol class="bento">
+    @for (item of experience; track item.company + item.period) {
+      <li [class]="'tile flex flex-col gap-3 ' + (item.period.includes('Present') ? 'lg:col-span-12' : 'lg:col-span-6')">
+        <p class="text-sm tabular-nums text-ink-muted">{{ item.period }}</p>
+        <div>
+          <h3 class="font-serif text-2xl leading-snug">{{ item.title }}</h3>
+          <p class="text-sm text-ink-muted">{{ item.company }}</p>
+        </div>
+        <p class="max-w-[65ch] text-sm leading-relaxed text-ink-muted">{{ item.description }}</p>
+      </li>
+    }
+  </ol>
+</section-block>

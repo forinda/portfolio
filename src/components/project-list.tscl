@@ -1,0 +1,23 @@
+{{-- A titled group of smaller projects, as one bento tile. --}}
+@import type { Project } from '../data/content.ts'
+@input title: string
+@input projects: Project[]
+@input tile: string
+
+<div [class]="'tile flex flex-col gap-2 ' + tile">
+  <h3 class="font-serif text-2xl">{{ title }}</h3>
+  <ul class="flex flex-col">
+    @for (project of projects; track project.name) {
+      <li class="flex flex-col gap-2 border-t border-rule py-5 first:border-t-0 last:pb-0">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h4 class="font-serif text-xl">{{ project.name }}</h4>
+          <link-list [links]="project.links" />
+        </div>
+        @if (project.note) {
+          <p class="text-sm text-ink-muted">{{ project.note }}</p>
+        }
+        <p class="max-w-[65ch] leading-relaxed text-ink-muted">{{ project.description }}</p>
+      </li>
+    }
+  </ul>
+</div>
