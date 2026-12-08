@@ -73,6 +73,11 @@ h3 {
   color: var(--paper);
 }
 
+/* The consent banner sits where back-to-top does; the button steps aside until a choice is made. */
+body:has([aria-label="Analytics consent"]) .back-to-top {
+  visibility: hidden;
+}
+
 /* The button is the click target, not its icon: clarusjs replays a lazy island's first click with
    target.click(), which SVG elements don't have. */
 button svg {

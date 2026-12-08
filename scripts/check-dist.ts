@@ -127,6 +127,7 @@ if (gtagId) {
   for (const url of css.matchAll(/url\(["']?(\/fonts\/[^"')]+)["']?\)/g)) assert.ok(existsSync(join(DIST, url[1])), `font file ${url[1]}`);
   assert.ok(faces.every((f) => f.includes("font-display:swap") || f.includes("font-display: swap")), "fonts swap in");
   assert.match(css, /prefers-color-scheme:\s*dark\)\s*{\s*:root:not\(\.light\)\s*{[^}]*--paper/, "OS dark mode works without JS");
+  assert.match(css, /body:has\(\[aria-label="?Analytics(\\)? consent"?\]\) \.back-to-top\s*{[^}]*visibility:\s*hidden/, "back-to-top steps aside while the consent banner shows");
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");

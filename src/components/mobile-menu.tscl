@@ -18,7 +18,18 @@
 
   if (browser) {
     const onKey = (event: KeyboardEvent) => {
-      if (open && event.key === 'Escape') hide()
+      if (!open) return
+      if (event.key === 'Escape') return hide()
+      // Keep Tab inside the dialog: wrap from the last link to the close button and back.
+      if (event.key !== 'Tab') return
+      const focusable = document.querySelectorAll<HTMLElement>('#mobile-menu button, #mobile-menu a[href]')
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const inside = document.activeElement instanceof Node && document.getElementById('mobile-menu')?.contains(document.activeElement)
+      if (event.shiftKey ? document.activeElement === first || !inside : document.activeElement === last || !inside) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first)?.focus()
+      }
     }
     addEventListener('keydown', onKey)
     onDispose(() => removeEventListener('keydown', onKey))
