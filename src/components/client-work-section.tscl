@@ -1,0 +1,13 @@
+@import { clientWork } from '../data/content.ts'
+
+<section-block id="client-work" title="Client work and earlier projects">
+  <ul class="flex flex-col">
+    @for (item of clientWork; track item.name) {
+      <li class="grid gap-1 border-t border-rule py-5 last:border-b md:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)] md:items-baseline md:gap-12">
+        <h3 class="font-serif text-2xl"><a [href]="item.href" target="_blank" rel="noopener noreferrer" class="link">{{ item.name }}<span aria-hidden="true"> ↗</span></a></h3>
+        <p class="max-w-[60ch] text-sm leading-relaxed text-ink-muted">{{ item.description }}</p>
+        <p class="text-sm text-ink-muted md:text-right">{{ item.role }}</p>
+      </li>
+    }
+  </ul>
+</section-block>

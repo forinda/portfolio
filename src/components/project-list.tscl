@@ -1,0 +1,22 @@
+{{-- A titled group of smaller projects, one row each. --}}
+@import type { Project } from '../data/content.ts'
+@input title: string
+@input projects: Project[]
+
+<div class="flex flex-col gap-4">
+  <h3 class="text-sm font-semibold tracking-wide text-ink-muted uppercase">{{ title }}</h3>
+  <ul class="flex flex-col">
+    @for (project of projects; track project.name) {
+      <li class="grid gap-3 border-t border-rule py-6 last:border-b md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_minmax(0,2fr)] md:items-baseline md:gap-12">
+        <div>
+          <h4 class="font-serif text-2xl md:text-3xl">{{ project.name }}</h4>
+          @if (project.note) {
+            <p class="text-sm text-ink-muted">{{ project.note }}</p>
+          }
+        </div>
+        <p class="max-w-[60ch] leading-relaxed text-ink-muted">{{ project.description }}</p>
+        <div class="md:justify-self-end"><link-list [links]="project.links" /></div>
+      </li>
+    }
+  </ul>
+</div>

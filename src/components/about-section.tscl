@@ -1,0 +1,19 @@
+@import { about, skills } from '../data/content.ts'
+
+<section-block id="about" title="About">
+  <div class="grid gap-12 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-16">
+    <div class="flex max-w-[65ch] flex-col gap-5 text-[1.0625rem] leading-relaxed">
+      @for (paragraph of about.paragraphs; track paragraph) {
+        <p>{{ paragraph }}</p>
+      }
+    </div>
+    <dl class="flex flex-col">
+      @for (category of skills.categories; track category.name) {
+        <div class="grid gap-1 border-t border-rule py-3 last:border-b">
+          <dt class="text-sm font-semibold">{{ category.name }}</dt>
+          <dd class="text-sm leading-relaxed text-ink-muted">{{ category.items.join(', ') }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</section-block>

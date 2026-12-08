@@ -43,4 +43,35 @@ if (gtagId) {
   assert.ok(!home.includes("Analytics consent"), "no banner without an id");
 }
 
+// Task 5: homepage, framework-first
+{
+  const t = text(home);
+  const order = [
+    "Kenyan software engineer, making tools other developers build on.",
+    "This site is built with clarusjs",
+    "clarusjs", "KickJS", "z-ui",
+    "swala", "kzig", "clarusjs tooling", "kickjs-zed",
+    "formercial", "fordb", "fcms",
+    "learn-zig-with-forinda", "framework-patterns-js",
+    "About", "Experience", "Client work", "Education", "Contact",
+  ];
+  let at = 0;
+  for (const piece of order) {
+    const found = t.indexOf(piece, at);
+    assert.ok(found >= 0, `homepage shows "${piece}" after the previous section`);
+    at = found + piece.length;
+  }
+  const zui = home.slice(home.indexOf('id="z-ui"'), home.indexOf("</article>", home.indexOf('id="z-ui"')));
+  assert.ok(zui.length > 0 && text(zui).includes("Early"), "z-ui card is tagged Early");
+  assert.ok(!text(zui).includes("downloads"), "z-ui shows no download count");
+  const counts = t.match(/npm downloads\/month/g) ?? [];
+  assert.ok(counts.length <= 2, "at most two download counts");
+  for (const n of t.matchAll(/(\S+) npm downloads\/month/g)) assert.match(n[1], /^\d+(\.\d)?[kM]?$/, `count looks right: ${n[1]}`);
+  assert.ok(!/NaN|undefined|null npm/.test(t), "no broken values on the page");
+  for (const id of ["work", "about", "experience", "contact"]) assert.ok(home.includes(`id="${id}"`), `section #${id}`);
+  assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
+  assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
+  assert.ok(!t.includes("RTC SDK"), "RTC SDK is gone");
+}
+
 console.log("dist checks passed");

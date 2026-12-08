@@ -81,7 +81,7 @@ export const frameworks: Framework[] = [
     code: {
       filename: "click-counter.tscl",
       source: `<script lang="ts">
-  const { start = 0 } = defProps<{ start?: number }>()
+  const { start = 0 } = props<{ start?: number }>()
   let count = state(start)
   function add() { count++ }
 </script>
@@ -311,3 +311,14 @@ export const socialLinks = {
 
 export const shortBio =
   "Felix Orinda is a Kenyan software engineer who builds frameworks in the open: clarusjs, a compiled web framework; KickJS, a type-safe backend framework with 17 packages; and z-ui, a desktop UI toolkit in Zig. He builds for Africa and beyond.";
+
+export const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Felix Orinda",
+  url: "https://forindadev.netlify.app/",
+  jobTitle: "Software Engineer",
+  nationality: { "@type": "Country", name: "Kenya" },
+  sameAs: [socialLinks.github, socialLinks.linkedin],
+  knowsAbout: ["TypeScript", "Node.js", "Zig", "Web frameworks", "Compilers"],
+};

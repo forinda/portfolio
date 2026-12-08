@@ -1,5 +1,29 @@
 @import site from '../layouts/site.tscl'
+@import { builtOn, frameworks, personJsonLd, teaching, tools } from '../data/content.ts'
+@input downloads: Record<string, number | null>
 
-<site [title]="'Software Engineer'">
-  <h1 class="container-x py-24 font-serif text-5xl">Felix Orinda</h1>
+<site [title]="'Software Engineer'" [description]="'Kenyan software engineer building frameworks in the open: clarusjs, KickJS and z-ui. Software engineer at Datawise Africa.'">
+  <cl-head>
+    <script type="application/ld+json">{{ personJsonLd }}</script>
+  </cl-head>
+  <site-hero />
+
+  <section-block id="work" title="Frameworks">
+    <div class="flex flex-col gap-16">
+      <div class="flex flex-col">
+        @for (framework of frameworks; track framework.name) {
+          <framework-card [framework]="framework" [downloads]="downloads[framework.name] ?? null" />
+        }
+      </div>
+      <project-list [title]="'Built on them'" [projects]="builtOn" />
+      <project-list [title]="'Tools and products'" [projects]="tools" />
+      <project-list [title]="'Teaching'" [projects]="teaching" />
+    </div>
+  </section-block>
+
+  <about-section />
+  <experience-section />
+  <client-work-section />
+  <education-section />
+  <contact-section />
 </site>
