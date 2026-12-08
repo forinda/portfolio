@@ -55,6 +55,12 @@ h3 {
   color: var(--paper);
 }
 
+/* The button is the click target, not its icon: clarusjs replays a lazy island's first click with
+   target.click(), which SVG elements don't have. */
+button svg {
+  pointer-events: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -174,16 +180,46 @@ h3 {
   border-radius: 3px;
 }
 
-.prose figure[data-rehype-pretty-code-figure] {
+/* Heading permalinks: there for whoever wants a link, visible on hover or keyboard focus. */
+.prose .header-anchor {
+  margin-left: 0.25em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.prose :is(h2, h3):hover .header-anchor,
+.prose .header-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Code blocks from @clarusjs/content: <div class="code-block"> with an optional title, a language label,
+   Shiki's <pre> and a copy button island. */
+.prose .code-block {
+  position: relative;
   border: 1px solid var(--rule);
 }
 
-.prose [data-rehype-pretty-code-title] {
+.prose .code-title {
   border-bottom: 1px solid var(--rule);
   padding: 0.5rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-muted);
+}
+
+.prose .code-block > .lang {
+  display: none;
+}
+
+.prose .code-block .copy-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.prose .code-block:has(> .code-title) .copy-button {
+  top: 0.35rem;
 }
 
 .prose pre {

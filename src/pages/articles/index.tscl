@@ -1,5 +1,13 @@
 @import site from '../../layouts/site.tscl'
+@import type { ArticleMeta } from '../../lib/frontmatter.ts'
+@input articles: ArticleMeta[]
 
-<site [title]="'Articles'">
-  <h1 class="container-x py-24 font-serif text-5xl">Articles</h1>
+<site [title]="'Articles'" [description]="'Notes on building frameworks and developer tools, open source for developers anywhere.'">
+  <div class="container-x flex flex-col gap-10 py-12 md:py-20">
+    <header class="flex flex-col gap-4">
+      <h1 class="font-serif text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08]">Articles</h1>
+      <p class="max-w-[60ch] text-ink-muted">Notes on building frameworks and developer tools. <a href="/articles/rss.xml" class="link">RSS feed</a></p>
+    </header>
+    <article-list [articles]="articles" [showTags]="true" />
+  </div>
 </site>

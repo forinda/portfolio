@@ -21,6 +21,7 @@
     </div>
   </section-block>
 
+  <writing-section />
   <about-section />
   <experience-section />
   <client-work-section />

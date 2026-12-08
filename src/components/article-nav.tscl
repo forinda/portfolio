@@ -1,0 +1,21 @@
+{{-- Newer and older articles. Its loader finds them from the page's address. --}}
+@import type { ArticleMeta } from '../lib/frontmatter.ts'
+@input newer: ArticleMeta | null = null
+@input older: ArticleMeta | null = null
+
+@if (newer || older) {
+  <nav aria-label="More articles" class="grid gap-6 sm:grid-cols-2">
+    @if (newer) {
+      <a [href]="'/articles/' + newer.slug" class="flex flex-col gap-1">
+        <span class="text-sm text-ink-muted">Newer</span>
+        <span class="link font-serif text-xl">{{ newer.title }}</span>
+      </a>
+    }
+    @if (older) {
+      <a [href]="'/articles/' + older.slug" class="flex flex-col gap-1 sm:col-start-2 sm:text-right">
+        <span class="text-sm text-ink-muted">Older</span>
+        <span class="link font-serif text-xl">{{ older.title }}</span>
+      </a>
+    }
+  </nav>
+}

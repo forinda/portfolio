@@ -1,0 +1,77 @@
+{{-- Every Markdown article (src/pages/articles/*.md): header, contents, body, share links, newer/older. --}}
+@import site from './site.tscl'
+@import { formatDate, SITE_URL } from '../lib/site.ts'
+@input title: string
+@input path: string
+@input headings: { id: string; text: string; level: number }[] = []
+@input frontmatter: { summary: string; published: string; updated?: string; tags?: string[]; draft?: boolean }
+
+<site [title]="title" [description]="frontmatter.summary">
+  <cl-head>
+    <meta property="og:type" content="article" />
+    <meta property="article:published_time" [content]="frontmatter.published" />
+    <meta property="article:modified_time" [content]="frontmatter.updated ?? frontmatter.published" />
+    <meta property="article:author" content="Felix Orinda" />
+    @for (tag of frontmatter.tags ?? []; track tag) {
+      <meta property="article:tag" [content]="tag" />
+    }
+    @if (frontmatter.draft) {
+      <meta name="robots" content="noindex" />
+    }
+    <script type="application/ld+json">{{ {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description: frontmatter.summary,
+      datePublished: frontmatter.published,
+      dateModified: frontmatter.updated ?? frontmatter.published,
+      author: { '@type': 'Person', name: 'Felix Orinda', url: SITE_URL + '/' },
+      url: SITE_URL + path,
+      mainEntityOfPage: SITE_URL + path,
+      keywords: (frontmatter.tags ?? []).join(', '),
+    } }}</script>
+  </cl-head>
+
+  <div class="container-x py-12 md:py-20">
+    <header class="flex max-w-[68ch] flex-col gap-4">
+      <a href="/articles" class="link self-start text-sm">← Articles</a>
+      <h1 class="font-serif text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08]">{{ title }}</h1>
+      <div class="flex flex-col gap-1 text-sm text-ink-muted">
+        <p>Published <time [datetime]="frontmatter.published">{{ formatDate(frontmatter.published) }}</time>@if (frontmatter.draft) { (draft)}</p>
+        @if (frontmatter.updated) {
+          <p>Updated <time [datetime]="frontmatter.updated">{{ formatDate(frontmatter.updated) }}</time></p>
+        }
+        @if ((frontmatter.tags ?? []).length > 0) {
+          <p>{{ frontmatter.tags.join(', ') }}</p>
+        }
+      </div>
+      <share-links [url]="SITE_URL + path" [title]="title" />
+    </header>
+
+    @if (headings.filter((h) => h.level === 2 || h.level === 3).length >= 3) {
+      <div class="mt-10 grid gap-10 md:mt-14 lg:grid-cols-[minmax(0,68ch)_14rem] lg:gap-16">
+        <nav aria-label="Contents" class="lg:order-last">
+          <details class="border-y border-rule py-3 lg:hidden">
+            <summary class="cursor-pointer text-sm font-semibold">Contents</summary>
+            <div class="pt-3"><toc-list [headings]="headings.filter((h) => h.level === 2 || h.level === 3)" /></div>
+          </details>
+          <div class="sticky top-24 hidden flex-col gap-3 lg:flex">
+            <p class="text-sm font-semibold">Contents</p>
+            <toc-list [headings]="headings.filter((h) => h.level === 2 || h.level === 3)" />
+          </div>
+        </nav>
+        <article class="prose min-w-0 max-w-[68ch]"><slot /></article>
+      </div>
+    } @else {
+      <div class="mt-10 md:mt-14">
+        <article class="prose min-w-0 max-w-[68ch]"><slot /></article>
+      </div>
+    }
+
+    <footer class="mt-16 flex max-w-[68ch] flex-col gap-8 border-t border-rule pt-8">
+      <share-links [url]="SITE_URL + path" [title]="title" />
+      <article-nav />
+      <p class="text-sm text-ink-muted">Questions or corrections? <a href="/#contact" class="link">Get in touch</a>.</p>
+    </footer>
+  </div>
+</site>

@@ -31,7 +31,7 @@ The goal became a framework that sits between Express and NestJS: the structure 
 
 A controller in KickJS doesn't know which HTTP engine it runs on. It speaks a request context, and the engine is chosen once, at bootstrap (the [HTTP runtimes guide](https://kickjs.app/guide/http-runtimes) explains how):
 
-```ts title="src/index.ts"
+```ts [src/index.ts]
 import { bootstrap } from '@forinda/kickjs'
 import { fastifyRuntime } from '@forinda/kickjs/fastify'
 
@@ -63,7 +63,7 @@ Databases made the same point. In the Python world, the [two most popular ORMs](
 
 KickJS keeps shipping the primitives those packages were built from: `defineAdapter`, `definePlugin`, `defineContextDecorator` and the dependency injection container. An adapter that used to be a package becomes a few lines in your own code:
 
-```ts title="src/auth/auth-adapter.ts"
+```ts [src/auth/auth-adapter.ts]
 import { defineAdapter } from '@forinda/kickjs'
 import { AUTH_STRATEGIES, LoadAuthUser } from './load-auth-user'
 import type { AuthStrategy } from './strategies'

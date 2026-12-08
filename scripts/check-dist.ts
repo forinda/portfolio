@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { readdirSync } from "node:fs";
 
 const DIST = join(import.meta.dirname, "..", "dist", "client");
 const SITE = "https://forindadev.netlify.app";
@@ -72,6 +73,47 @@ if (gtagId) {
   assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
   assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
   assert.ok(!t.includes("RTC SDK"), "RTC SDK is gone");
+}
+
+// Task 6: articles
+{
+  const SLUGS = [
+    "building-kickjs-for-the-world",
+    "kickjs-api-performance",
+    "kickjs-cron-jobs",
+    "kickjs-flags-contributors-assets",
+    "kickjs-realtime-websockets",
+    "kickjs-tasks-api-mongodb",
+  ];
+  const page = (slug: string) =>
+    existsSync(join(DIST, "articles", slug, "index.html")) ? read(`articles/${slug}/index.html`) : read(`articles/${slug}.html`);
+  const index = text(read("articles/index.html"));
+  for (const slug of SLUGS) {
+    const html = page(slug);
+    const title = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+    assert.ok(title && index.includes(text(title).trim()), `/articles lists ${slug}`);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}/articles/${slug}">`), `${slug} canonical`);
+    assert.ok(html.includes('"@type":"BlogPosting"'), `${slug} BlogPosting JSON-LD`);
+    assert.match(text(html), /Published \d{1,2} \w+ 2026/, `${slug} shows its date`);
+    assert.ok(html.includes("Share this article"), `${slug} share links`);
+    assert.ok(!html.includes("noindex"), `${slug} is indexable`);
+  }
+  const first = page("building-kickjs-for-the-world");
+  assert.ok(first.includes('aria-label="Contents"'), "table of contents");
+  assert.ok(first.includes("copy-button"), "code blocks get a copy button");
+  // Inbound #anchors keep working: every h2/h3 id matches the old React site's (baseline kept locally).
+  const ids = (html: string) => [...html.matchAll(/<h[23][^>]* id="([^"]+)"/g)].map((m) => m[1]);
+  const baseline = join(import.meta.dirname, "..", "docs/superpowers/baseline/before/html");
+  for (const [slug, file] of [["building-kickjs-for-the-world", "article.html"], ["kickjs-tasks-api-mongodb", "article-heaviest.html"]]) {
+    if (!existsSync(join(baseline, file))) continue; // the baseline is local only, not in the repo
+    assert.deepEqual(ids(page(slug)), ids(readFileSync(join(baseline, file), "utf8")), `${slug} heading anchors match the old site`);
+  }
+  // clarusjs 0.24 replays the click that wakes an attach="interaction" island with target.click(), which SVG
+  // elements lack: icons inside buttons must not be click targets, or the first click on a copy button is lost.
+  const css = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
+  assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
+  assert.ok(text(home).includes("Writing"), "homepage Writing section");
+  assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
 }
 
 console.log("dist checks passed");

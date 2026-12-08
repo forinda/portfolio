@@ -1,0 +1,19 @@
+@import type { ArticleMeta } from '../lib/frontmatter.ts'
+@import { formatDate } from '../lib/site.ts'
+@input articles: ArticleMeta[]
+@input showTags: boolean = false
+
+<ul class="flex flex-col">
+  @for (article of articles; track article.slug) {
+    <li class="grid gap-2 border-t border-rule py-6 last:border-b md:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,2fr)] md:items-baseline md:gap-12">
+      <h3 class="font-serif text-2xl leading-snug"><a [href]="'/articles/' + article.slug" class="link">{{ article.title }}</a></h3>
+      <div class="flex flex-col gap-2">
+        <p class="max-w-[60ch] text-sm leading-relaxed text-ink-muted">{{ article.summary }}</p>
+        @if (showTags && article.tags.length > 0) {
+          <p class="text-xs text-ink-muted">{{ article.tags.join(', ') }}</p>
+        }
+      </div>
+      <p class="order-first text-sm tabular-nums text-ink-muted md:order-none md:text-right"><time [datetime]="article.published">{{ formatDate(article.published) }}</time></p>
+    </li>
+  }
+</ul>

@@ -1,0 +1,12 @@
+{{-- The three newest articles on the homepage. Its data comes from its own loader. --}}
+@import type { ArticleMeta } from '../lib/frontmatter.ts'
+@input articles: ArticleMeta[] = []
+
+@if (articles.length > 0) {
+  <section-block id="writing" title="Writing">
+    <div class="flex flex-col gap-6">
+      <article-list [articles]="articles" />
+      <a href="/articles" class="link self-start text-sm">All articles</a>
+    </div>
+  </section-block>
+}

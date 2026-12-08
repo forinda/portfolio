@@ -1,0 +1,7 @@
+@input headings: { id: string; text: string; level: number }[]
+
+<ul class="flex flex-col gap-2 text-sm">
+  @for (heading of headings; track heading.id) {
+    <li [class.pl-4]="heading.level === 3"><a [href]="'#' + heading.id" class="text-ink-muted transition-colors hover:text-ink">{{ heading.text }}</a></li>
+  }
+</ul>

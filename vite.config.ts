@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import markdown from "@clarusjs/content";
 import clarusjs from "clarusjs/vite";
 import { defineConfig } from "vite";
 
@@ -14,6 +15,16 @@ export default defineConfig({
         titleTemplate: "%s | Felix Orinda",
         tags: [["link", { rel: "icon", href: "/favicon.ico" }]],
       },
+      // Written after vite build by scripts/write-feeds.ts, so the link check can't see them yet.
+      links: { ignore: ["/articles/rss.xml", "/llms.txt"] },
+      // Articles: src/pages/articles/*.md, rendered in the article layout, each code block with a copy button.
+      sources: [
+        markdown({
+          layout: "/src/layouts/article.tscl",
+          components: "/src/components",
+          copy: { tag: "copy-button", from: "/src/components/copy-button.tscl" },
+        }),
+      ],
     }),
   ],
 });
