@@ -13,6 +13,23 @@
   color-scheme: light;
 }
 
+/* Without JavaScript the OS setting still picks dark; a stored "light" choice adds .light to opt out. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --paper: #15140f;
+    --ink: #ecebe4;
+    --ink-muted: #a3a29a;
+    --rule-strong: #e8e7df;
+    --rule: #34332d;
+    --accent: #9aa8ff;
+    color-scheme: dark;
+  }
+
+  :root:not(.light) .prose pre code span {
+    color: var(--shiki-dark);
+  }
+}
+
 .dark {
   --paper: #15140f;
   --ink: #ecebe4;

@@ -18,4 +18,14 @@
       <mobile-menu [items]="navItems" />
     </div>
   </div>
+  {{-- The mobile menu is an island; without JavaScript, small screens get the links as a plain row instead. --}}
+  <noscript>
+    <nav aria-label="Primary" class="container-x overflow-x-auto pb-3 md:hidden">
+      <ul class="flex gap-6 text-sm whitespace-nowrap">
+        @for (item of navItems; track item.href) {
+          <li><a [href]="item.href" class="text-ink-muted hover:text-ink">{{ item.label }}</a></li>
+        }
+      </ul>
+    </nav>
+  </noscript>
 </header>

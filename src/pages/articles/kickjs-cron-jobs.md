@@ -307,7 +307,7 @@ Resolving inside the tick (instead of once at startup) means the job always gets
 
 Jobs run **outside any HTTP request**. Anything request-scoped (a service that reads the current user, a database chosen from the request's host) is not available. Inject singletons and pass context explicitly.
 
-### `protect: true` — no overlapping runs
+### `protect: true` — no overlapping runs <a id="protect-true--no-overlapping-runs"></a>
 
 A job scheduled every minute that occasionally takes three minutes would otherwise start a second and third copy on top of the first. Those copies fight over the same rows, send the same email twice, or exhaust the connection pool. With `protect`, `croner` skips a tick while the previous run is still in progress.
 
@@ -390,7 +390,7 @@ Scale your API to two instances and **every instance schedules every job**. Two 
 
 Decide per job which of these it needs.
 
-### Pattern 1: fine to run everywhere — claim rows with `SKIP LOCKED`
+### Pattern 1: fine to run everywhere — claim rows with `SKIP LOCKED` <a id="pattern-1-fine-to-run-everywhere--claim-rows-with-skip-locked"></a>
 
 Queue-like jobs (send pending emails, retry webhooks) can run on every instance at once, as long as two instances never take the same row. Postgres does this with `FOR UPDATE SKIP LOCKED`:
 
@@ -411,7 +411,7 @@ const rows = await db.execute(sql`
 
 Each instance gets a different slice of the work, and more instances simply drain the queue faster. Add a recovery rule for rows stuck in `sending` (a crash mid-send): treat `claimed_at` older than a few minutes as claimable again.
 
-### Pattern 2: exactly once — a transaction-scoped advisory lock
+### Pattern 2: exactly once — a transaction-scoped advisory lock <a id="pattern-2-exactly-once--a-transaction-scoped-advisory-lock"></a>
 
 Jobs that must run once per tick overall (a digest, a billing run, a report) take a lock first. Postgres advisory locks need no table:
 

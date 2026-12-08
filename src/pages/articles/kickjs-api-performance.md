@@ -188,7 +188,7 @@ Two other shapes worth recognising:
 
 Do not guess. Each of these takes a couple of minutes and eliminates a whole class of cause.
 
-### Experiment 1 — the unauthenticated baseline
+### Experiment 1 — the unauthenticated baseline <a id="experiment-1--the-unauthenticated-baseline"></a>
 
 Hit the same route with **no token**. You get a `401` from the auth contributor, which means routing and the framework ran but none of your per-request work did:
 
@@ -199,7 +199,7 @@ authenticated:    352 rps    p50 89.6ms
 
 Ten times faster. So the framework is not the problem, and roughly 90% of the cost sits *after* authentication. If instead the 401 path were also slow, you would be looking at the HTTP layer, TLS, or logging.
 
-### Experiment 2 — change the pool size
+### Experiment 2 — change the pool size <a id="experiment-2--change-the-pool-size"></a>
 
 If you believe the database connection pool is the constraint, prove it. Raise it and re-run:
 
@@ -214,7 +214,7 @@ pool 40:  351.6 rps
 
 Identical. The pool was never the wall. This experiment is worth doing early precisely because "increase the pool" is such a tempting non-fix — and when it *is* the answer, you will see it immediately.
 
-### Experiment 3 — per-thread CPU
+### Experiment 3 — per-thread CPU <a id="experiment-3--per-thread-cpu"></a>
 
 This one is decisive on Linux. Node runs your JavaScript on a single thread, so if that thread is pinned at one core, no amount of concurrency will help. Sample `/proc/<pid>/task/*/stat` before and after a run:
 

@@ -32,6 +32,12 @@ assert.match(home, /<nav[^>]*aria-label="Primary"/);
 assert.match(home, /aria-label="Switch to (dark|light) theme"/, "theme toggle");
 assert.match(home, /localStorage\.getItem\("theme"\)/, "theme applied before first paint");
 assert.ok(text(home).includes("Built with clarusjs"), "footer credits clarusjs");
+// Without JavaScript: small screens still get the nav links, and the OS dark setting still applies.
+const noscript = home.match(/<noscript>([\s\S]*?)<\/noscript>/g)?.join("") ?? "";
+for (const href of ["/#work", "/articles", "/#about", "/#experience", "/#contact"]) {
+  assert.ok(noscript.includes(`href="${href}"`), `no-JS nav links to ${href}`);
+}
+assert.match(home, /classList\.add\("light"\)/, "a stored light choice beats the OS dark setting");
 // Fonts are self-hosted: no third-party font requests, and the first-paint fonts are preloaded.
 assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(home), "no Google Fonts requests");
 const preloads = [...home.matchAll(/<link rel="preload" href="(\/fonts\/[^"]+\.woff2)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
@@ -105,15 +111,14 @@ if (gtagId) {
   const first = page("building-kickjs-for-the-world");
   assert.ok(first.includes('aria-label="Contents"'), "table of contents");
   assert.ok(first.includes("copy-button"), "code blocks get a copy button");
-  // Inbound #anchors keep working: every h2/h3 id matches the old React site's (baseline kept locally).
-  const ids = (html: string) => [...html.matchAll(/<h[23][^>]* id="([^"]+)"/g)].map((m) => m[1]);
-  const baseline = join(import.meta.dirname, "..", "docs/superpowers/baseline/before/html");
-  for (const [slug, file] of [["building-kickjs-for-the-world", "article.html"], ["kickjs-tasks-api-mongodb", "article-heaviest.html"]]) {
-    if (!existsSync(join(baseline, file))) continue; // the baseline is local only, not in the repo
-    assert.deepEqual(ids(page(slug)), ids(readFileSync(join(baseline, file), "utf8")), `${slug} heading anchors match the old site`);
+  // Inbound #anchors keep working: every heading id the old React site had (legacy-anchors.json, taken from the
+  // live site before the switch) still exists, as a heading id or a legacy anchor.
+  const legacy: Record<string, string[]> = JSON.parse(readFileSync(join(import.meta.dirname, "legacy-anchors.json"), "utf8"));
+  assert.deepEqual(Object.keys(legacy).sort(), SLUGS);
+  for (const [slug, ids] of Object.entries(legacy)) {
+    const html = page(slug);
+    for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}#${id} still resolves`);
   }
-  // clarusjs 0.24 replays the click that wakes an attach="interaction" island with target.click(), which SVG
-  // elements lack: icons inside buttons must not be click targets, or the first click on a copy button is lost.
   const css = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
   const faces = [...css.matchAll(/@font-face\s*{[^}]*}/g)].map((m) => m[0]);
   for (const family of ["Newsreader", "IBM Plex Sans", "IBM Plex Mono"]) {
@@ -121,6 +126,7 @@ if (gtagId) {
   }
   for (const url of css.matchAll(/url\(["']?(\/fonts\/[^"')]+)["']?\)/g)) assert.ok(existsSync(join(DIST, url[1])), `font file ${url[1]}`);
   assert.ok(faces.every((f) => f.includes("font-display:swap") || f.includes("font-display: swap")), "fonts swap in");
+  assert.match(css, /prefers-color-scheme:\s*dark\)\s*{\s*:root:not\(\.light\)\s*{[^}]*--paper/, "OS dark mode works without JS");
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");

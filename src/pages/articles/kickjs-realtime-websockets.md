@@ -346,7 +346,7 @@ connect(ctx: WsContext) {
 }
 ```
 
-### 7.3 Subscribe — and check access every time
+### 7.3 Subscribe — and check access every time <a id="73-subscribe--and-check-access-every-time"></a>
 
 The socket proves **who** someone is. It does not prove **what they may see**. Check that on every subscribe, against the same rules your HTTP API uses:
 

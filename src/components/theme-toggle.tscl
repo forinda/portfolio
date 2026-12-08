@@ -15,6 +15,8 @@ this follows the OS until the visitor picks, then remembers the pick in localSto
   function toggle() {
     dark = !document.documentElement.classList.contains('dark')
     document.documentElement.classList.toggle('dark', dark)
+    // .light overrides the OS dark setting in CSS (which also works without JavaScript).
+    document.documentElement.classList.toggle('light', !dark)
     try {
       localStorage.setItem('theme', dark ? 'dark' : 'light')
     } catch {
