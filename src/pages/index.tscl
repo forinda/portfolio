@@ -1,8 +1,8 @@
-@import site from '../layouts/site.tscl'
+@import siteLayout from '../layouts/site.tscl'
 @import { builtOn, frameworks, personJsonLd, teaching, tools } from '../data/content.ts'
 @input downloads: Record<string, number | null>
 
-<site [title]="'Software Engineer'" [description]="'Kenyan software engineer building frameworks in the open: clarusjs, KickJS and z-ui. Software engineer at Datawise Africa.'">
+<site-layout [title]="'Software Engineer'" [description]="'Kenyan software engineer building frameworks in the open: clarusjs, KickJS and z-ui. Software engineer at Datawise Africa.'">
   <cl-head>
     <meta name="keywords" content="Felix Orinda, Software Engineer, clarusjs, KickJS, z-ui, Zig, Node.js, TypeScript, Kenya" />
     <script type="application/ld+json">{{ personJsonLd }}</script>
@@ -28,4 +28,4 @@
   <client-work-section />
   <education-section />
   <contact-section />
-</site>
+</site-layout>

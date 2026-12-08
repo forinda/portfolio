@@ -143,4 +143,7 @@ if (gtagId) {
   }
 }
 
+// Task 8: not-found page (Netlify serves 404.html for unknown paths)
+assert.ok(text(read("404.html")).includes("Page not found"), "404 page");
+
 console.log("dist checks passed");

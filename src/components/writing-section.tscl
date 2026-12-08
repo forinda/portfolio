@@ -2,6 +2,7 @@
 @import type { ArticleMeta } from '../lib/frontmatter.ts'
 @input articles: ArticleMeta[] = []
 
+<fragment>
 @if (articles.length > 0) {
   <section-block id="writing" title="Writing">
     <div class="flex flex-col gap-6">
@@ -10,3 +11,4 @@
     </div>
   </section-block>
 }
+</fragment>

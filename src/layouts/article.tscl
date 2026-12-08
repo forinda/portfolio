@@ -1,12 +1,12 @@
 {{-- Every Markdown article (src/pages/articles/*.md): header, contents, body, share links, newer/older. --}}
-@import site from './site.tscl'
+@import siteLayout from './site.tscl'
 @import { formatDate, SITE_URL } from '../lib/site.ts'
 @input title: string
 @input path: string
 @input headings: { id: string; text: string; level: number }[] = []
 @input frontmatter: { summary: string; published: string; updated?: string; tags?: string[]; draft?: boolean }
 
-<site [title]="title" [description]="frontmatter.summary">
+<site-layout [title]="title" [description]="frontmatter.summary">
   <cl-head>
     <meta property="og:type" content="article" />
     <meta property="article:published_time" [content]="frontmatter.published" />
@@ -42,7 +42,7 @@
           <p>Updated <time [datetime]="frontmatter.updated">{{ formatDate(frontmatter.updated) }}</time></p>
         }
         @if ((frontmatter.tags ?? []).length > 0) {
-          <p>{{ frontmatter.tags.join(', ') }}</p>
+          <p>{{ (frontmatter.tags ?? []).join(', ') }}</p>
         }
       </div>
       <share-links [url]="SITE_URL + path" [title]="title" />
@@ -74,4 +74,4 @@
       <p class="text-sm text-ink-muted">Questions or corrections? <a href="/#contact" class="link">Get in touch</a>.</p>
     </footer>
   </div>
-</site>
+</site-layout>

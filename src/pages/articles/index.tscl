@@ -1,8 +1,8 @@
-@import site from '../../layouts/site.tscl'
+@import siteLayout from '../../layouts/site.tscl'
 @import type { ArticleMeta } from '../../lib/frontmatter.ts'
 @input articles: ArticleMeta[]
 
-<site [title]="'Articles'" [description]="'Notes on building frameworks and developer tools, open source for developers anywhere.'">
+<site-layout [title]="'Articles'" [description]="'Notes on building frameworks and developer tools, open source for developers anywhere.'">
   <cl-head>
     <link rel="alternate" type="application/rss+xml" title="Felix Orinda: Articles" href="/articles/rss.xml" />
   </cl-head>
@@ -13,4 +13,4 @@
     </header>
     <article-list [articles]="articles" [showTags]="true" />
   </div>
-</site>
+</site-layout>

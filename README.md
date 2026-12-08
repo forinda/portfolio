@@ -1,87 +1,53 @@
-# Welcome to React Router!
+# Felix Orinda: portfolio
 
-A modern, production-ready template for building full-stack React applications using React Router.
+My site, [forindadev.netlify.app](https://forindadev.netlify.app). Built with [clarusjs](https://clarusjs.com): every
+page is static HTML, and only the interactive bits (theme toggle, mobile menu, copy and share buttons, consent banner)
+ship JavaScript.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Layout
 
-## Features
+- `src/pages/`: routes. `index.tscl` is the homepage, `articles/*.md` are the articles (Markdown, rendered in
+  `src/layouts/article.tscl`).
+- `src/components/`: components, used by their kebab-case name.
+- `src/data/content.ts`: everything the homepage lists (frameworks, projects, experience, links).
+- `src/lib/`: helpers, each with a `*.check.ts` beside it.
+- `scripts/write-feeds.ts`: writes `/articles/rss.xml` and `/llms.txt` after the build.
+- `scripts/check-dist.ts`: checks the built site.
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+## Commands
 
-## Getting Started
-
-### Installation
-
-Install the dependencies:
-
-```bash
-npm install
+```sh
+pnpm install
+pnpm dev          # dev server
+pnpm build        # static site in dist/client, then the feeds
+pnpm preview      # serve dist/client
+pnpm check        # logic checks (src/**/*.check.ts)
+pnpm check:dist   # checks the built site (run after pnpm build)
+pnpm typecheck    # clarusjs check: templates and TypeScript
 ```
 
-### Development
+## Writing an article
 
-Start the development server with HMR:
+Add `src/pages/articles/<slug>.md` with frontmatter:
 
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:5173`.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
+```yaml
 ---
+title: "The title"
+summary: One or two sentences, 200 characters at most.
+published: 2026-12-08
+tags: [kickjs, nodejs]
+# updated: 2026-12-10
+# draft: true    (left out of lists and feeds, and marked noindex)
+---
+```
 
-Built with ❤️ using React Router.
+Code blocks take a file title as `` ```ts [src/index.ts] ``.
+
+## Deploy
+
+Netlify builds from `netlify.toml` and publishes `dist/client`. Build environment:
+
+- `VITE_GTAG_ID`: GA4 measurement id (`G-…`). Without it there is no analytics and no consent banner.
+
+The homepage shows npm downloads, read at build time. `.github/workflows/daily-rebuild.yml` rebuilds the site every
+day through a Netlify build hook stored in the repository secret `NETLIFY_BUILD_HOOK`.

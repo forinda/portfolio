@@ -3,6 +3,7 @@
 @input newer: ArticleMeta | null = null
 @input older: ArticleMeta | null = null
 
+<fragment>
 @if (newer || older) {
   <nav aria-label="More articles" class="grid gap-6 sm:grid-cols-2">
     @if (newer) {
@@ -19,3 +20,4 @@
     }
   </nav>
 }
+</fragment>
