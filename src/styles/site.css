@@ -30,6 +30,23 @@
   }
 }
 
+/* The theme toggle's sun icon and "Switch to light theme" label show in dark mode, the moon and its label in light. */
+:root:not(.dark) .theme-dark-only,
+.dark .theme-light-only {
+  display: none;
+}
+
+/* Without JavaScript there is no .dark class, so the OS setting decides (after the rule above, to win over it). */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .theme-light-only {
+    display: none;
+  }
+
+  :root:not(.light) .theme-dark-only {
+    display: revert;
+  }
+}
+
 .dark {
   --paper: #15140f;
   --ink: #ecebe4;

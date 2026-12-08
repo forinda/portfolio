@@ -29,7 +29,11 @@ for (const href of ["/#work", "/articles", "/#about", "/#experience", "/#contact
   assert.ok(home.includes(`href="${href}"`), `nav links to ${href}`);
 }
 assert.match(home, /<nav[^>]*aria-label="Primary"/);
-assert.match(home, /aria-label="Switch to (dark|light) theme"/, "theme toggle");
+// Both icons and labels are in the HTML; CSS shows the one for the current theme, so it's right before any script runs.
+for (const [cls, label] of [["theme-dark-only", "Switch to light theme"], ["theme-light-only", "Switch to dark theme"]]) {
+  assert.match(home, new RegExp(`<span class="${cls} sr-only">${label}</span>`), `theme toggle label: ${label}`);
+  assert.match(home, new RegExp(`<svg class="${cls} `), `theme toggle icon: ${cls}`);
+}
 assert.match(home, /localStorage\.getItem\("theme"\)/, "theme applied before first paint");
 assert.ok(text(home).includes("Built with clarusjs"), "footer credits clarusjs");
 // Without JavaScript: small screens still get the nav links, and the OS dark setting still applies.
@@ -128,6 +132,8 @@ if (gtagId) {
   assert.ok(faces.every((f) => f.includes("font-display:swap") || f.includes("font-display: swap")), "fonts swap in");
   assert.match(css, /prefers-color-scheme:\s*dark\)\s*{\s*:root:not\(\.light\)\s*{[^}]*--paper/, "OS dark mode works without JS");
   assert.match(css, /body:has\(\[aria-label="?Analytics(\\)? consent"?\]\) \.back-to-top\s*{[^}]*visibility:\s*hidden/, "back-to-top steps aside while the consent banner shows");
+  assert.match(css, /:root:not\(\.dark\) \.theme-dark-only[^{]*{\s*display:\s*none/, "light theme hides the dark-only toggle parts");
+  assert.match(css, /prefers-color-scheme:\s*dark\)\s*{[\s\S]*?:root:not\(\.light\) \.theme-light-only[^{]*{\s*display:\s*none/, "OS dark shows the dark-only toggle parts");
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
