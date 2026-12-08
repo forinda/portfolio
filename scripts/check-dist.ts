@@ -32,7 +32,11 @@ assert.match(home, /<nav[^>]*aria-label="Primary"/);
 assert.match(home, /aria-label="Switch to (dark|light) theme"/, "theme toggle");
 assert.match(home, /localStorage\.getItem\("theme"\)/, "theme applied before first paint");
 assert.ok(text(home).includes("Built with clarusjs"), "footer credits clarusjs");
-assert.ok(home.includes("fonts.googleapis.com"), "site fonts load");
+// Fonts are self-hosted: no third-party font requests, and the first-paint fonts are preloaded.
+assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(home), "no Google Fonts requests");
+const preloads = [...home.matchAll(/<link rel="preload" href="(\/fonts\/[^"]+\.woff2)" as="font" type="font\/woff2" crossorigin>/g)].map((m) => m[1]);
+assert.ok(preloads.length >= 2, "body and heading fonts preloaded");
+for (const font of preloads) assert.ok(existsSync(join(DIST, font)), `preloaded font exists: ${font}`);
 assert.match(home, /<link rel="stylesheet"[^>]*\.css/, "site stylesheet linked");
 const gtagId = process.env.VITE_GTAG_ID;
 if (gtagId) {
@@ -111,6 +115,12 @@ if (gtagId) {
   // clarusjs 0.24 replays the click that wakes an attach="interaction" island with target.click(), which SVG
   // elements lack: icons inside buttons must not be click targets, or the first click on a copy button is lost.
   const css = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
+  const faces = [...css.matchAll(/@font-face\s*{[^}]*}/g)].map((m) => m[0]);
+  for (const family of ["Newsreader", "IBM Plex Sans", "IBM Plex Mono"]) {
+    assert.ok(faces.some((f) => f.includes(family)), `@font-face for ${family}`);
+  }
+  for (const url of css.matchAll(/url\(["']?(\/fonts\/[^"')]+)["']?\)/g)) assert.ok(existsSync(join(DIST, url[1])), `font file ${url[1]}`);
+  assert.ok(faces.every((f) => f.includes("font-display:swap") || f.includes("font-display: swap")), "fonts swap in");
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
