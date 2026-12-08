@@ -11,7 +11,8 @@
   --rule: #dcdfee;
   --accent: #3b3fc4;
   --tile: #ffffff;
-  --star: rgb(59 63 150 / 0.45);
+  --star: rgb(59 63 170 / 0.75);
+  --star-size: 1.8;
   /* Each flagship framework's star colour */
   --star-clarusjs: #0e7c86;
   --star-kickjs: #b45309;
@@ -30,6 +31,7 @@
     --accent: #9aa8ff;
     --tile: #12162c;
     --star: rgb(255 255 255 / 0.85);
+  --star-size: 1;
     --star-clarusjs: #4fd1c5;
     --star-kickjs: #f6ad55;
     --star-z-ui: #a78bfa;
@@ -67,6 +69,7 @@
   --accent: #9aa8ff;
   --tile: #12162c;
   --star: rgb(255 255 255 / 0.85);
+  --star-size: 1;
   --star-clarusjs: #4fd1c5;
   --star-kickjs: #f6ad55;
   --star-z-ui: #a78bfa;
@@ -120,21 +123,21 @@ body::after {
 
 body::before {
   background-image:
-    radial-gradient(1px 1px at 23px 41px, var(--star), transparent),
-    radial-gradient(1px 1px at 171px 113px, var(--star), transparent),
-    radial-gradient(1.5px 1.5px at 97px 251px, var(--star), transparent),
-    radial-gradient(1px 1px at 263px 199px, var(--star), transparent);
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 23px 41px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 171px 113px, var(--star), transparent),
+    radial-gradient(calc(1.5px * var(--star-size)) calc(1.5px * var(--star-size)) at 97px 251px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 263px 199px, var(--star), transparent);
   background-size: 293px 307px;
   animation: twinkle 7s ease-in-out infinite;
 }
 
 body::after {
   background-image:
-    radial-gradient(1px 1px at 61px 139px, var(--star), transparent),
-    radial-gradient(1.5px 1.5px at 349px 67px, var(--star), transparent),
-    radial-gradient(1px 1px at 211px 373px, var(--star), transparent),
-    radial-gradient(2px 2px at 409px 283px, var(--star), transparent),
-    radial-gradient(1px 1px at 137px 431px, var(--star), transparent);
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 61px 139px, var(--star), transparent),
+    radial-gradient(calc(1.5px * var(--star-size)) calc(1.5px * var(--star-size)) at 349px 67px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 211px 373px, var(--star), transparent),
+    radial-gradient(calc(2px * var(--star-size)) calc(2px * var(--star-size)) at 409px 283px, var(--star), transparent),
+    radial-gradient(calc(1px * var(--star-size)) calc(1px * var(--star-size)) at 137px 431px, var(--star), transparent);
   background-size: 457px 467px;
   animation: twinkle 11s ease-in-out -4s infinite;
 }
