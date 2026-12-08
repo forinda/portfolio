@@ -243,6 +243,10 @@ if (gtagId) {
   assert.match(css, /(^|[},])pre code span{color:var\(--shiki-light\)/, "Shiki colours apply to every code block");
 }
 
+// Fonts are cached for a year like hashed assets. With max-age=0 every page load revalidated them, and on a slow round
+// trip font-display: swap showed fallback text first, so pages looked broken while loading.
+assert.match(read("_headers"), /^\/fonts\/\*\n\s+Cache-Control: public, max-age=31536000, immutable$/m, "fonts are cached for a year");
+
 // Task 8: not-found page (Netlify serves 404.html for unknown paths)
 assert.ok(text(read("404.html")).includes("Page not found"), "404 page");
 

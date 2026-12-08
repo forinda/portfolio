@@ -24,6 +24,9 @@ export default defineConfig({
           ["meta", { property: "og:image:height", content: "630" }],
         ],
       },
+      // public/fonts isn't hashed, so it isn't cached like /assets: without this every page load revalidated each font
+      // and showed fallback text meanwhile. Changing a font file means giving it a new name.
+      headers: { "/fonts/*": { "Cache-Control": "public, max-age=31536000, immutable" } },
       // Written after vite build by scripts/write-feeds.ts, so the link check can't see them yet.
       links: { ignore: ["/articles/rss.xml", "/llms.txt"] },
       // Articles: src/pages/articles/*.md, rendered in the article layout, each code block with a copy button.
