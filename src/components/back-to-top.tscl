@@ -1,0 +1,33 @@
+{{-- Appears after scrolling down; moves focus back to the header so the next Tab starts there. --}}
+<script lang="ts">
+  import { browser, onDispose } from 'clarusjs/runtime'
+  let visible = state(false)
+
+  function toTop() {
+    scrollTo({ top: 0 })
+    document.querySelector<HTMLElement>('#top a')?.focus({ preventScroll: true })
+  }
+
+  if (browser) {
+    const onScroll = () => {
+      visible = scrollY > 600
+    }
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    onDispose(() => removeEventListener('scroll', onScroll))
+  }
+</script>
+
+<button
+  type="button"
+  (click)="toTop()"
+  aria-label="Back to top"
+  [aria-hidden]="visible ? 'false' : 'true'"
+  [tabindex]="visible ? 0 : -1"
+  class="fixed right-5 bottom-5 z-30 flex size-11 items-center justify-center rounded-full border border-rule bg-paper text-ink-muted shadow-sm transition-[opacity,color] hover:text-ink md:right-8 md:bottom-8"
+  [class.opacity-100]="visible"
+  [class.opacity-0]="!visible"
+  [class.pointer-events-none]="!visible"
+>
+  <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+</button>

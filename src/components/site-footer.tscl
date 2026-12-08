@@ -1,0 +1,15 @@
+@import { shortBio } from '../data/content.ts'
+@import { GTAG_ID } from '../lib/analytics.ts'
+
+<footer class="border-t border-rule">
+  <div class="container-x flex flex-col gap-4 py-10 text-sm text-ink-muted md:flex-row md:items-baseline md:justify-between md:gap-12">
+    <p class="max-w-[60ch] leading-relaxed">{{ shortBio }}</p>
+    <div class="flex shrink-0 flex-wrap gap-x-6 gap-y-2">
+      <p>© {{ new Date().getFullYear() }} Felix Orinda</p>
+      <p>Built with <a href="https://clarusjs.com" class="link">clarusjs</a></p>
+      @if (GTAG_ID) {
+        <analytics-preferences />
+      }
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,65 @@
+{{-- The menu button and full-screen menu on small screens. The desktop nav is plain HTML in the navbar. --}}
+<script lang="ts">
+  import { browser, onDispose } from 'clarusjs/runtime'
+  const { items } = props<{ items: { label: string; href: string }[] }>()
+  let open = state(false)
+
+  function show() {
+    open = true
+    document.body.style.overflow = 'hidden'
+    queueMicrotask(() => document.getElementById('mobile-menu-close')?.focus())
+  }
+
+  function hide(refocus = true) {
+    open = false
+    document.body.style.overflow = ''
+    if (refocus) document.getElementById('mobile-menu-open')?.focus()
+  }
+
+  if (browser) {
+    const onKey = (event: KeyboardEvent) => {
+      if (open && event.key === 'Escape') hide()
+    }
+    addEventListener('keydown', onKey)
+    onDispose(() => removeEventListener('keydown', onKey))
+  }
+</script>
+
+<div class="md:hidden">
+  <button
+    id="mobile-menu-open"
+    type="button"
+    (click)="show()"
+    aria-label="Open menu"
+    [aria-expanded]="open ? 'true' : 'false'"
+    aria-controls="mobile-menu"
+    class="-m-2 p-2 text-ink-muted transition-colors hover:text-ink"
+  >
+    <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+  </button>
+
+  @if (open) {
+    <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" class="fixed inset-0 z-50 flex flex-col bg-paper">
+      <div class="container-x flex justify-end py-4">
+        <button
+          id="mobile-menu-close"
+          type="button"
+          (click)="hide()"
+          aria-label="Close menu"
+          class="-m-2 p-2 text-ink-muted transition-colors hover:text-ink"
+        >
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <nav aria-label="Mobile" class="container-x">
+        <ul class="flex flex-col">
+          @for (item of items; track item.href) {
+            <li class="border-t border-rule last:border-b">
+              <a [href]="item.href" (click)="hide(false)" class="block py-4 font-serif text-3xl">{{ item.label }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  }
+</div>

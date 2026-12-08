@@ -1,0 +1,49 @@
+{{-- Light or dark. The layout's inline script applies the saved choice (or the OS setting) before first paint;
+this follows the OS until the visitor picks, then remembers the pick in localStorage. --}}
+<script lang="ts">
+  import { browser, onDispose } from 'clarusjs/runtime'
+  let dark = state(false)
+
+  function stored(): string | null {
+    try {
+      return localStorage.getItem('theme')
+    } catch {
+      return null
+    }
+  }
+
+  function toggle() {
+    dark = !document.documentElement.classList.contains('dark')
+    document.documentElement.classList.toggle('dark', dark)
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light')
+    } catch {
+      // Storage blocked (private mode): the theme still applies for this visit.
+    }
+  }
+
+  if (browser) {
+    dark = document.documentElement.classList.contains('dark')
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    const follow = (event: MediaQueryListEvent) => {
+      if (stored()) return
+      document.documentElement.classList.toggle('dark', event.matches)
+      dark = event.matches
+    }
+    media.addEventListener('change', follow)
+    onDispose(() => media.removeEventListener('change', follow))
+  }
+</script>
+
+<button
+  type="button"
+  (click)="toggle()"
+  [aria-label]="dark ? 'Switch to light theme' : 'Switch to dark theme'"
+  class="-m-2 p-2 text-ink-muted transition-colors hover:text-ink"
+>
+  @if (dark) {
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+  } @else {
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+  }
+</button>

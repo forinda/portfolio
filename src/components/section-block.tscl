@@ -1,0 +1,10 @@
+{{-- A homepage section: an anchor id for the nav, a serif heading, and its content. --}}
+@input id: string
+@input title: string
+
+<section [id]="id" [aria-labelledby]="id + '-title'" class="py-16 md:py-24">
+  <div class="container-x flex flex-col gap-10 md:gap-12">
+    <h2 [id]="id + '-title'" class="font-serif text-[2.25rem] leading-tight">{{ title }}</h2>
+    <slot />
+  </div>
+</section>

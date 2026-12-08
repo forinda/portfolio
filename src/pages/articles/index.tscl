@@ -1,0 +1,5 @@
+@import site from '../../layouts/site.tscl'
+
+<site [title]="'Articles'">
+  <h1 class="container-x py-24 font-serif text-5xl">Articles</h1>
+</site>

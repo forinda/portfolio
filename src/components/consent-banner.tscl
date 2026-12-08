@@ -1,0 +1,35 @@
+{{-- Asks before analytics cookies are used. Only rendered when a GA4 id is configured (see the layout);
+shows on a first visit, and again when the footer's "Analytics preferences" is clicked. --}}
+<script lang="ts">
+  import { browser, onDispose } from 'clarusjs/runtime'
+  import { onConsentBannerOpen, readConsent, saveConsent, type Consent } from '../lib/analytics.ts'
+  let visible = state(false)
+
+  function choose(value: Consent) {
+    saveConsent(value)
+    visible = false
+  }
+
+  if (browser) {
+    visible = readConsent() === null
+    onDispose(onConsentBannerOpen(() => {
+      visible = true
+    }))
+  }
+</script>
+
+<div>
+  @if (visible) {
+    <div role="region" aria-label="Analytics consent" class="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper">
+      <div class="container-x flex flex-col gap-3 py-4 text-sm md:flex-row md:items-center md:justify-between md:gap-8">
+        <p class="max-w-[65ch] leading-relaxed text-ink-muted">
+          This site uses Google Analytics to understand which pages people read. Allow analytics cookies?
+        </p>
+        <div class="flex shrink-0 gap-3">
+          <button type="button" (click)="choose('denied')" class="border border-rule px-4 py-2 transition-colors hover:border-ink">Decline</button>
+          <button type="button" (click)="choose('granted')" class="border border-ink bg-ink px-4 py-2 text-paper transition-opacity hover:opacity-85">Accept</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

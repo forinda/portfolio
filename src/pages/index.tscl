@@ -1,4 +1,5 @@
-<cl-head>
-  <title>Software Engineer</title>
-</cl-head>
-<h1>Felix Orinda</h1>
+@import site from '../layouts/site.tscl'
+
+<site [title]="'Software Engineer'">
+  <h1 class="container-x py-24 font-serif text-5xl">Felix Orinda</h1>
+</site>
