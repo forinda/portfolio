@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/write-feeds.ts",
     "preview": "vite preview",
     "typecheck": "clarusjs check",
     "check": "for f in $(find src -name \"*.check.ts\"); do node $f || exit 1; done",

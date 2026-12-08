@@ -4,6 +4,7 @@
 
 <site [title]="'Software Engineer'" [description]="'Kenyan software engineer building frameworks in the open: clarusjs, KickJS and z-ui. Software engineer at Datawise Africa.'">
   <cl-head>
+    <meta name="keywords" content="Felix Orinda, Software Engineer, clarusjs, KickJS, z-ui, Zig, Node.js, TypeScript, Kenya" />
     <script type="application/ld+json">{{ personJsonLd }}</script>
   </cl-head>
   <site-hero />

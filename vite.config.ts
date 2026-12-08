@@ -13,7 +13,10 @@ export default defineConfig({
       site: { url: "https://forindadev.netlify.app", name: "Felix Orinda", image: "/forinda.png" },
       head: {
         titleTemplate: "%s | Felix Orinda",
-        tags: [["link", { rel: "icon", href: "/favicon.ico" }]],
+        tags: [
+          ["link", { rel: "icon", href: "/favicon.ico" }],
+          ["meta", { name: "author", content: "Felix Orinda" }],
+        ],
       },
       // Written after vite build by scripts/write-feeds.ts, so the link check can't see them yet.
       links: { ignore: ["/articles/rss.xml", "/llms.txt"] },

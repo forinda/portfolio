@@ -116,4 +116,31 @@ if (gtagId) {
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
 }
 
+// Task 7: feeds, and absolute URLs everywhere
+{
+  const rss = read("articles/rss.xml");
+  const items = [...rss.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]).slice(1);
+  assert.equal(items.length, 6, "RSS lists every published article");
+  for (const url of items) {
+    assert.ok(url.startsWith(`${SITE}/articles/`), `RSS link is absolute: ${url}`);
+    const slug = url.slice(`${SITE}/articles/`.length);
+    assert.ok(!read(`articles/${slug}/index.html`).includes('content="noindex"'), `RSS has no drafts: ${slug}`);
+  }
+  assert.ok(read("articles/index.html").includes('<link rel="alternate" type="application/rss+xml" title="Felix Orinda: Articles" href="/articles/rss.xml">'), "articles page advertises the feed");
+  assert.ok(home.includes('<meta name="author" content="Felix Orinda">'), "author meta");
+  assert.match(home, /<meta name="keywords" content="[^"]*clarusjs[^"]*">/, "home keywords");
+  const llms = read("llms.txt");
+  assert.ok(llms.includes("## Frameworks") && llms.includes(`${SITE}/articles/`), "llms.txt lists frameworks and articles");
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? files(join(dir, e.name)) : /\.(html|xml|txt)$/.test(e.name) ? [join(dir, e.name)] : [],
+    );
+  // URLs the site itself emits (links, canonical, cards, feeds) are absolute; articles may mention localhost in code.
+  for (const file of files(DIST)) {
+    const body = readFileSync(file, "utf8");
+    const bad = file.endsWith(".html") ? /(?:href|src|content)="[^"]*localhost/.test(body) : body.includes("localhost");
+    assert.ok(!bad, `no localhost URL in ${file}`);
+  }
+}
+
 console.log("dist checks passed");
