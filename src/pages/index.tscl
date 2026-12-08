@@ -10,15 +10,13 @@
   <site-hero />
 
   <section-block id="work" title="Frameworks">
-    <div class="flex flex-col gap-16">
-      <div class="flex flex-col">
-        @for (framework of frameworks; track framework.name) {
-          <framework-card [framework]="framework" [downloads]="downloads[framework.name] ?? null" />
-        }
-      </div>
-      <project-list [title]="'Built on them'" [projects]="builtOn" />
-      <project-list [title]="'Tools and products'" [projects]="tools" />
-      <project-list [title]="'Teaching'" [projects]="teaching" />
+    <div class="bento">
+      @for (framework of frameworks; track framework.name) {
+        <framework-card [framework]="framework" [downloads]="downloads[framework.name] ?? null" />
+      }
+      <project-list [title]="'Built on them'" [projects]="builtOn" [tile]="'tile-built-on'" />
+      <project-list [title]="'Tools and products'" [projects]="tools" [tile]="'tile-tools'" />
+      <project-list [title]="'Teaching'" [projects]="teaching" [tile]="'tile-teaching'" />
     </div>
   </section-block>
 

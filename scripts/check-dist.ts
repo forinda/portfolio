@@ -87,6 +87,11 @@ if (gtagId) {
   assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
   assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
   assert.ok(!t.includes("RTC SDK"), "RTC SDK is gone");
+  // Work section is a bento grid: frameworks and project groups are tiles, each framework marked with its star.
+  const work = home.slice(home.indexOf('id="work"'), home.indexOf("</section>", home.indexOf('id="work"')));
+  assert.match(work, /class="bento[" ]/, "work section is a bento grid");
+  assert.equal((work.match(/class="tile /g) ?? []).length, 6, "three framework tiles and three project-group tiles");
+  for (const id of ["clarusjs", "kickjs", "z-ui"]) assert.match(work, new RegExp(`id="${id}"[^>]*class="tile `), `${id} is a tile`);
 }
 
 // Task 6: articles
@@ -134,6 +139,11 @@ if (gtagId) {
   assert.match(css, /body:has\(\[aria-label="?Analytics(\\)? consent"?\]\) \.back-to-top\s*{[^}]*visibility:\s*hidden/, "back-to-top steps aside while the consent banner shows");
   assert.match(css, /:root:not\(\.dark\) \.theme-dark-only[^{]*{\s*display:\s*none/, "light theme hides the dark-only toggle parts");
   assert.match(css, /prefers-color-scheme:\s*dark\)\s*{[\s\S]*?:root:not\(\.light\) \.theme-light-only[^{]*{\s*display:\s*none/, "OS dark shows the dark-only toggle parts");
+  // Star field: CSS only, still when the visitor asks for reduced motion.
+  assert.match(css, /body:before{[^}]*radial-gradient|body::before\s*{[^}]*radial-gradient/, "star field behind the page");
+  assert.match(css, /@keyframes twinkle/, "stars twinkle");
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)\s*{[\s\S]*?body:(:)?before,\s*body:(:)?after\s*{[^}]*animation:\s*none/, "no twinkle with reduced motion");
+  assert.match(css, /\.prose{[^}]*overflow-wrap:\s*anywhere|\.prose\s*{[^}]*overflow-wrap:\s*anywhere/, "long words and URLs in articles wrap on phones");
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
