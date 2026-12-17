@@ -17,6 +17,8 @@
   --star-clarusjs: #0e7c86;
   --star-kickjs: #b45309;
   --star-z-ui: #6d4ed8;
+  /* The skills panel: dark in both themes, a step lighter than the page at night so it still reads as a panel. */
+  --panel-dark: #14172e;
   color-scheme: light;
 }
 
@@ -35,6 +37,7 @@
     --star-clarusjs: #4fd1c5;
     --star-kickjs: #f6ad55;
     --star-z-ui: #a78bfa;
+    --panel-dark: #1b2040;
     color-scheme: dark;
   }
 
@@ -61,6 +64,7 @@
 }
 
 .dark {
+  --panel-dark: #1b2040;
   --paper: #0c0f22;
   --ink: #e8e9f5;
   --ink-muted: #a3a7c7;
@@ -612,4 +616,54 @@ pre code span {
     border-left: 1px solid var(--rule);
     padding-left: 1.25rem;
   }
+}
+
+/* The smaller projects: three divided lists from tablets up, one column on phones. */
+.project-lists {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (width >= 48rem) {
+  .project-lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.divided > li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.skills-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-radius: 14px;
+  background: var(--panel-dark);
+  color: #e8e9f5;
+  padding: 1.75rem;
+}
+
+/* Experience: a rule down the left, a dot per job, the current one filled. */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  border-left: 1px solid var(--rule);
+  padding-left: 1.75rem;
+}
+.timeline > li {
+  position: relative;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.75rem - 5px);
+  top: 0.35rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: var(--paper);
+}
+.timeline > li:first-child::before {
+  background: var(--accent);
 }

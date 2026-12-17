@@ -1,17 +1,26 @@
-@import { experience } from '../data/content.ts'
+@import { clientWork, experience } from '../data/content.ts'
 
-{{-- Newest first: the current role takes the row, the earlier ones half each. --}}
-<section-block id="experience" title="Experience">
-  <ol class="bento">
+{{-- Newest first, as a timeline; client work under it in plain columns. --}}
+<section-block id="experience" eyebrow="Experience" title="Where I've shipped">
+  <ol class="timeline">
     @for (item of experience; track item.company + item.period) {
-      <li [class]="'tile flex flex-col gap-3 ' + (item.period.includes('Present') ? 'lg:col-span-12' : 'lg:col-span-6')">
+      <li class="flex flex-col gap-1">
         <p class="text-sm tabular-nums text-ink-muted">{{ item.period }}</p>
-        <div>
-          <h3 class="font-serif text-2xl leading-snug">{{ item.title }}</h3>
-          <p class="text-sm text-ink-muted">{{ item.company }}</p>
-        </div>
+        <h3 class="font-serif text-2xl leading-snug">{{ item.title }} <span class="text-ink-muted">· {{ item.company }}</span></h3>
         <p class="max-w-[65ch] text-sm leading-relaxed text-ink-muted">{{ item.description }}</p>
       </li>
     }
   </ol>
+  <div id="client-work" class="flex flex-col gap-6 border-t border-rule pt-10">
+    <h3 class="font-serif text-2xl">Client work and earlier projects</h3>
+    <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      @for (item of clientWork; track item.name) {
+        <li class="flex flex-col gap-1">
+          <a [href]="item.href" target="_blank" rel="noopener noreferrer" class="link font-semibold">{{ item.name }}<span aria-hidden="true"> ↗</span></a>
+          <p class="text-xs text-ink-muted">{{ item.role }}</p>
+          <p class="text-sm leading-relaxed text-ink-muted">{{ item.description }}</p>
+        </li>
+      }
+    </ul>
+  </div>
 </section-block>

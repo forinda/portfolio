@@ -114,14 +114,23 @@ if (gtagId) {
   assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
   assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
   assert.ok(!t.includes("RTC SDK"), "RTC SDK is gone");
-  // Every other homepage section is a bento grid of tiles too.
-  for (const [id, tiles] of [["writing", 3], ["about", 2], ["experience", 3], ["client-work", 4], ["education", 3], ["contact", 1]] as const) {
-    const start = home.indexOf(`id="${id}"`);
-    assert.ok(start >= 0, `section #${id}`);
-    const section = home.slice(start, home.indexOf("</section>", start));
-    assert.match(section, /class="bento[" ]/, `#${id} is a bento grid`);
-    assert.equal((section.match(/class="tile[" ]/g) ?? []).length, tiles, `#${id} has ${tiles} tiles`);
-  }
+  // Task 4: each section has its own shape, not a grid of cards.
+  const section = (id: string) => { const s = home.indexOf(`id="${id}"`); assert.ok(s >= 0, `#${id}`); return home.slice(s, home.indexOf("</section>", s)); };
+  assert.match(section("work"), /class="project-lists[" ]/, "project groups are divided lists");
+  assert.equal((section("work").match(/class="tile /g) ?? []).length, 4, "only the four project cards are tiles in #work");
+  for (const name of ["swala", "fordb", "framework-patterns-js"]) assert.ok(text(section("work")).includes(name), `${name} listed`);
+  assert.match(section("about"), /class="skills-panel[" ]/, "skills on the dark panel");
+  assert.match(section("experience"), /<ol class="timeline[" ]/, "experience is a timeline");
+  assert.equal((section("experience").match(/class="tile /g) ?? []).length, 0, "no cards in experience");
+  assert.match(text(section("experience")), /Client work/, "client work sits under experience");
+  assert.ok(home.includes('id="client-work"'), "#client-work keeps its id");
+  assert.ok(text(section("education")).includes("4 certifications"), "education is one line");
+  assert.ok(section("contact").includes("Building something on these tools?"), "contact call to action");
+  assert.match(section("contact"), /class="[^"]*graticule/, "contact sits on the graticule");
+  const homeCss = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
+  assert.match(homeCss, /--panel-dark:/, "the dark panel has its own token (light and dark values)");
+  assert.ok(homeCss.includes("body:before") || homeCss.includes("body::before"), "the star field is still there");
+  assert.match(homeCss, /@keyframes twinkle/, "the stars still twinkle");
 }
 
 // Task 6: articles

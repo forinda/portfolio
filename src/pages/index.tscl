@@ -14,23 +14,22 @@
   <site-hero />
   <stats-row [downloads]="downloads" />
 
-  <section-block id="work" title="Frameworks">
+  <section-block id="work" eyebrow="Work" title="Frameworks I build">
     <div class="project-bento">
       @for (project of projects; track project.slug) {
         <framework-card [project]="project" [downloads]="downloads[project.slug] ?? null" [series]="project.slug === 'clarusjs' ? series : null" />
       }
     </div>
-    <div class="bento mt-4">
-      <project-list [title]="'Built on them'" [projects]="builtOn" [tile]="'tile-built-on'" />
-      <project-list [title]="'Tools and products'" [projects]="tools" [tile]="'tile-tools'" />
-      <project-list [title]="'Teaching'" [projects]="teaching" [tile]="'tile-teaching'" />
+    <div class="project-lists mt-6">
+      <project-list [title]="'Built on them'" [projects]="builtOn" />
+      <project-list [title]="'Tools and products'" [projects]="tools" />
+      <project-list [title]="'Teaching'" [projects]="teaching" />
     </div>
   </section-block>
 
   <writing-section />
   <about-section />
   <experience-section />
-  <client-work-section />
   <education-section />
   <contact-section />
 </site-layout>

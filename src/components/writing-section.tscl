@@ -5,7 +5,7 @@
 
 <fragment>
 @if (articles.length > 0) {
-  <section-block id="writing" title="Writing">
+  <section-block id="writing" eyebrow="Writing" title="Recent articles">
     <div class="flex flex-col gap-6">
       <div class="bento">
         <article class="tile flex flex-col justify-between gap-10 lg:col-span-7 lg:row-span-2">
