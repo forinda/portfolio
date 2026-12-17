@@ -1,4 +1,5 @@
-import { builtOn, frameworks, hero, socialLinks, teaching, tools, type Project } from "../data/content.ts";
+import { builtOn, hero, socialLinks, teaching, tools, type Project } from "../data/content.ts";
+import { listProjects } from "./projects.ts";
 import type { ArticleMeta } from "./frontmatter.ts";
 import { escapeXml } from "./site.ts";
 
@@ -48,7 +49,7 @@ export function llmsTxt(articles: ArticleMeta[], origin: string): string {
     "",
     "## Frameworks",
     "",
-    ...frameworks.map((f) => entry(f, f.summary, f.early)),
+    ...listProjects().map((p) => entry({ name: p.title, links: p.links }, p.summary, p.early)),
     "",
     "## Built on them",
     "",

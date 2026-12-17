@@ -47,6 +47,7 @@ assert.ok(llms.startsWith("# Felix Orinda\n\n> Kenyan software engineer"), "llms
 const sections = [...llms.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
 assert.deepEqual(sections, ["Frameworks", "Built on them", "Tools and products", "Teaching", "Articles", "Contact"]);
 assert.match(llms, /- \[clarusjs\]\(https:\/\/clarusjs\.com\): /);
+assert.match(llms, /- \[kick\/db\]\(https:\/\/kickjs\.app\/guide\/database\): /, "the four project pages");
 assert.match(llms, /- \[z-ui\]\(https:\/\/forinda\.github\.io\/z-ui-website\) \(early\): /);
 assert.ok(llms.includes("- [Newer & better](https://example.test/articles/newer): Second <one>."));
 assert.ok(llms.includes("- Website: https://example.test/"));

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fetchMonthlyDownloads, fetchMonthlySeries, formatCount } from "./npm.ts";
+import { fetchMonthlyDownloads, fetchMonthlySeries, formatCount, sumDownloads, chartSeries } from "./npm.ts";
 
 function stub(response: unknown, seen: string[] = []): typeof fetch {
   return (async (url: string) => {
@@ -41,5 +41,12 @@ assert.equal(series?.[11], 30, "Nov 2026 is the last full month");
 assert.equal(await fetchMonthlySeries("x", stub({ ok: false, json: async () => ({}) })), null);
 assert.equal(await fetchMonthlySeries("x", (async () => { throw new Error("offline"); }) as unknown as typeof fetch), null);
 assert.equal(await fetchMonthlySeries("x", stub({ ok: true, json: async () => ({}) })), null, "no downloads list: null");
+
+assert.equal(sumDownloads({ a: 8000, b: null, c: 3200 }), 11200);
+assert.equal(sumDownloads({ a: null, b: null }), null, "nothing known: null, not 0");
+
+assert.deepEqual(chartSeries([0, 0, 5, 0, 9, 12]), [5, 0, 9, 12], "months before the first download are dropped");
+assert.equal(chartSeries([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8000]), null, "under three months: no chart");
+assert.equal(chartSeries(null), null);
 
 console.log("npm checks passed");

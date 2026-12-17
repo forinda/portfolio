@@ -56,6 +56,18 @@ export async function fetchMonthlySeries(
   }
 }
 
+/** A series for the chart: from the first month with downloads on, or null under three months (too short to show a trend). */
+export function chartSeries(series: number[] | null): number[] | null {
+  const first = series?.findIndex((n) => n > 0) ?? -1;
+  return series && first >= 0 && series.length - first >= 3 ? series.slice(first) : null;
+}
+
+/** The sum of the known counts, or null when none is known (the stat is then left out, never shown as 0). */
+export function sumDownloads(downloads: Record<string, number | null>): number | null {
+  const known = Object.values(downloads).filter((n): n is number => n !== null);
+  return known.length ? known.reduce((sum, n) => sum + n, 0) : null;
+}
+
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 /** 6333 → "6.3k", 1250000 → "1.3M". */
