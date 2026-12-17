@@ -243,6 +243,22 @@ if (gtagId) {
   assert.match(css, /(^|[},])pre code span{color:var\(--shiki-light\)/, "Shiki colours apply to every code block");
 }
 
+// The logo: F for future, O for vision (B, "ghost grid"). The large mark has the thirds grid; the small one (favicon,
+// header) drops it. The favicon carries its own dark colours.
+{
+  const home = read("index.html");
+  assert.ok(home.includes('<link rel="icon" href="/favicon.svg" type="image/svg+xml">'), "SVG favicon linked");
+  assert.ok(home.includes('<link rel="icon" href="/favicon.ico" sizes="32x32">'), "ICO fallback linked");
+  assert.ok(home.includes('<link rel="apple-touch-icon" href="/apple-touch-icon.png">'), "apple touch icon linked");
+  const favicon = read("favicon.svg");
+  assert.match(favicon, /prefers-color-scheme:\s*dark/, "favicon has dark colours");
+  assert.ok(!favicon.includes('opacity=".28"'), "favicon has no grid");
+  assert.ok(read("logo.svg").includes('opacity=".28"'), "large logo keeps the thirds grid");
+  assert.ok(existsSync(join(DIST, "apple-touch-icon.png")), "apple-touch-icon.png exists");
+  const header = home.slice(home.indexOf('<header id="top"'), home.indexOf("</header>"));
+  assert.match(header, /<a href="\/"[^>]*>\s*<svg [^>]*class="site-mark/, "header shows the mark before the name");
+}
+
 // Fonts are cached for a year like hashed assets. With max-age=0 every page load revalidated them, and on a slow round
 // trip font-display: swap showed fallback text first, so pages looked broken while loading.
 assert.match(read("_headers"), /^\/fonts\/\*\n\s+Cache-Control: public, max-age=31536000, immutable$/m, "fonts are cached for a year");

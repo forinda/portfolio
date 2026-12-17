@@ -16,7 +16,10 @@ export default defineConfig({
       head: {
         titleTemplate: "%s | Felix Orinda",
         tags: [
-          ["link", { rel: "icon", href: "/favicon.ico" }],
+          // The F/O mark (public/logo.svg is the large one, with its thirds grid).
+          ["link", { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
+          ["link", { rel: "icon", href: "/favicon.ico", sizes: "32x32" }],
+          ["link", { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }],
           ["meta", { name: "author", content: "Felix Orinda" }],
           ["meta", { property: "og:locale", content: "en_US" }],
           // public/forinda.png, the site.image clarusjs puts in og:image
