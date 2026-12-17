@@ -30,6 +30,6 @@ It is pre-alpha: it runs on Linux (Wayland) today. [swala](https://github.com/fo
 
 > **Draft.** Felix will rewrite this section in his own words.
 
-Apps like VS Code are great, but heavy: a browser runs underneath them. I wanted to know what it takes to build the layer a desktop app stands on, from the window down to the glyph, in one codebase I can read.
+Apps like VS Code are great, but heavy: a browser runs underneath them. z-ui is meant as the base for fast, compact desktop apps, with everything from the window to the glyph in one codebase you can read.
 
-So z-ui goes further down than anything else I have built. It talks to the display server over its own socket, renders every pixel itself and reads font files on its own. It is the slowest of my projects to reach a release, because there is no toolkit underneath to lean on, and that is the point.
+So z-ui goes further down than anything else I have built. It talks to the display server over its own socket, renders every pixel itself and reads font files on its own, with no toolkit underneath. swala, the code editor built on it, decides what it needs next.

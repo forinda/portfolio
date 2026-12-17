@@ -498,11 +498,15 @@ pre code span {
   .project-bento {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .project-bento > #clarusjs {
+  /* clarusjs is tall only when it has its chart to fill it; otherwise z-ui takes the whole second row. */
+  .project-bento > #clarusjs:has(.downloads-chart) {
     grid-row: span 2;
   }
   .project-bento > #z-ui {
     grid-column: span 2;
+  }
+  .project-bento:not(:has(.downloads-chart)) > #z-ui {
+    grid-column: span 3;
   }
 }
 .project-card {

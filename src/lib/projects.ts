@@ -80,3 +80,9 @@ export function listProjects(dir = WORK): ProjectPage[] {
     })
     .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 }
+
+/** The projects a page's footer links: the others, and from a published page only published ones (drafts stay unlinked). */
+export function otherProjects<P extends { slug: string; draft: boolean }>(all: P[], slug: string | undefined): P[] {
+  const self = all.find((p) => p.slug === slug);
+  return all.filter((p) => p.slug !== slug && (!p.draft || self?.draft !== false));
+}

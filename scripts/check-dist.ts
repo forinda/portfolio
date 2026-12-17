@@ -198,7 +198,7 @@ if (gtagId) {
     assert.ok(!rss.includes(`/work/${p.slug}`), `${p.slug} is not in the RSS`);
     assert.equal(html.includes('content="noindex"'), p.draft, `${p.slug}: noindex exactly when a draft`);
     assert.equal(sitemap.includes(`/work/${p.slug}`), !p.draft, `${p.slug}: in the sitemap exactly when published`);
-    for (const other of projects.filter((o) => o !== p)) assert.ok(html.includes(`href="/work/${other.slug}"`), `${p.slug} links ${other.slug}`);
+    for (const other of projects.filter((o) => o !== p)) assert.equal(html.includes(`href="/work/${other.slug}"`), !other.draft || p.draft, `${p.slug} links ${other.slug} unless a published page would link a draft`);
   }
   assert.ok(!read("articles/index.html").includes("/work/"), "articles list has no project pages");
 }

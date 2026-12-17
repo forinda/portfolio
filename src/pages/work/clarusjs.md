@@ -47,8 +47,6 @@ A component with a script is an island: the server renders its HTML, and the bro
 
 > **Draft.** Felix will rewrite this section in his own words.
 
-I like to know where every line of my code runs. With most frameworks I couldn't tell: a component rendered on the server, then rendered again in the browser to "hydrate", and the page shipped JavaScript for parts that never change.
+clarusjs decides in the compiler where each part of a page runs. A component without a script is HTML only and ships nothing. A component with one becomes an island: the server sends its HTML with small markers around the parts that can change, and the browser wires signals to those markers instead of rendering the component a second time. Nothing renders twice, so nothing can mismatch.
 
-clarusjs answers that question in the compiler. A component without a script is HTML only and ships nothing. A component with one becomes an island: the server sends its HTML with small markers around the parts that can change, and the browser wires signals to those markers instead of rendering the component a second time. Nothing renders twice, so nothing can mismatch.
-
-The rules came from the same place: errors name the file, line and column; compiled output stays readable; the browser runtime has a size budget that is a test. I built the docs site with clarusjs itself, so every feature exists because a real page needed it, and this site is built with it too.
+Its rules: errors name the file, line and column; compiled output stays readable; the browser runtime has a size budget that is a test. I built the docs site with clarusjs itself, so every feature exists because a real page needed it, and this site is built with it too.

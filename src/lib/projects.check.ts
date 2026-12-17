@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { listProjects } from "./projects.ts";
+import { listProjects, otherProjects } from "./projects.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "projects-"));
 const write = (name: string, frontmatter: string) => writeFileSync(join(dir, name), `---\n${frontmatter}\n---\n\n# Body\n`);
@@ -30,5 +30,12 @@ try {
 
 // The real pages parse (src/pages/work).
 assert.deepEqual(listProjects().map((p) => p.slug), ["clarusjs", "kickjs", "kick-db", "z-ui"]);
+
+{
+  const p = (slug: string, draft: boolean) => ({ slug, draft }) as Parameters<typeof otherProjects>[0][number];
+  const all = [p("a", false), p("b", true), p("c", false)];
+  assert.deepEqual(otherProjects(all, "a").map((x) => x.slug), ["c"], "a published page never links a draft");
+  assert.deepEqual(otherProjects(all, "b").map((x) => x.slug), ["a", "c"], "a draft links the others, drafts included");
+}
 
 console.log("projects checks passed");

@@ -42,6 +42,6 @@ const user = await db.query.users.findFirst({
 
 > **Draft.** Felix will rewrite this section in his own words.
 
-Every KickJS app needed a database, and every ORM I reached for brought its own way of doing things: a separate schema language, generated clients, or types that stopped at the query builder. I wanted the schema to be TypeScript, the query result types to follow from it, and migrations to come from changes to that schema, reversible by default.
+KickJS first reached databases through adapters for Prisma and Drizzle. They were early experiments, and kick/db took their place: a native database layer where the schema is TypeScript, query results are typed from it, and migrations are generated from schema changes. I wrote about that change in [Building KickJS for the world](/articles/building-kickjs-for-the-world).
 
-kick/db is that ORM, as a KickJS package. It runs on PostgreSQL, MySQL or SQLite, and its guides cover moving over from Prisma, Drizzle, TypeORM or Sequelize, because most apps that would use it already have a database.
+kick/db ships as a KickJS package. It runs on PostgreSQL, MySQL or SQLite, and its guides cover moving over from Prisma, Drizzle, TypeORM or Sequelize, because most apps that would use it already have a database.
