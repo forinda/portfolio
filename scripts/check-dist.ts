@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readdirSync } from "node:fs";
 import { listArticles } from "../src/lib/articles.ts";
+import { listProjects } from "../src/lib/projects.ts";
 import { SITE_URL } from "../src/lib/site.ts";
 
 const DIST = join(import.meta.dirname, "..", "dist", "client");
@@ -155,6 +156,25 @@ if (gtagId) {
   assert.match(css, /button svg\s*{[^}]*pointer-events:\s*none/, "icons in buttons don't swallow the first click");
   assert.ok(text(home).includes("Writing"), "homepage Writing section");
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
+}
+
+// Project pages: src/pages/work/*.md, drafts until Felix rewrites their stories.
+{
+  const projects = listProjects();
+  assert.deepEqual(projects.map((p) => p.slug), ["clarusjs", "kickjs", "kick-db", "z-ui"]);
+  const sitemap = read("sitemap.xml");
+  const rss = read("articles/rss.xml");
+  for (const p of projects) {
+    const html = existsSync(join(DIST, "work", p.slug, "index.html")) ? read(`work/${p.slug}/index.html`) : read(`work/${p.slug}.html`);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}/work/${p.slug}">`), `${p.slug} canonical`);
+    assert.ok(html.includes('"@type":"SoftwareSourceCode"'), `${p.slug} JSON-LD`);
+    assert.ok(text(html).includes("The story"), `${p.slug} has its story section`);
+    assert.ok(!rss.includes(`/work/${p.slug}`), `${p.slug} is not in the RSS`);
+    assert.equal(html.includes('content="noindex"'), p.draft, `${p.slug}: noindex exactly when a draft`);
+    assert.equal(sitemap.includes(`/work/${p.slug}`), !p.draft, `${p.slug}: in the sitemap exactly when published`);
+    for (const other of projects.filter((o) => o !== p)) assert.ok(html.includes(`href="/work/${other.slug}"`), `${p.slug} links ${other.slug}`);
+  }
+  assert.ok(!read("articles/index.html").includes("/work/"), "articles list has no project pages");
 }
 
 // Task 7: feeds, and absolute URLs everywhere

@@ -29,6 +29,6 @@ try {
 }
 
 // The real pages parse (src/pages/work).
-// assert.deepEqual(listProjects().map((p) => p.slug), ["clarusjs", "kickjs", "kick-db", "z-ui"]);
+assert.deepEqual(listProjects().map((p) => p.slug), ["clarusjs", "kickjs", "kick-db", "z-ui"]);
 
 console.log("projects checks passed");
