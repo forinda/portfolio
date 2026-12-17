@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fetchMonthlyDownloads, formatCount } from "./npm.ts";
+import { fetchMonthlyDownloads, fetchMonthlySeries, formatCount } from "./npm.ts";
 
 function stub(response: unknown, seen: string[] = []): typeof fetch {
   return (async (url: string) => {
@@ -28,5 +28,18 @@ assert.equal(formatCount(6333), "6.3k");
 assert.equal(formatCount(999), "999");
 assert.equal(formatCount(12000), "12k");
 assert.equal(formatCount(1_250_000), "1.3M");
+
+// Downloads per month for the chart: the last 12 full months, oldest first.
+const days = (from: string, n: number) =>
+  Array.from({ length: n }, (_, i) => ({ day: new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10), downloads: 1 }));
+const ranges: string[] = [];
+const series = await fetchMonthlySeries("x", stub({ ok: true, json: async () => ({ downloads: days("2025-12-01", 366) }) }, ranges), 5000, new Date("2026-12-18T00:00:00Z"));
+assert.equal(ranges[0], "https://api.npmjs.org/downloads/range/2025-12-01:2026-11-30/x");
+assert.equal(series?.length, 12, "twelve full months");
+assert.deepEqual(series?.slice(0, 2), [31, 31], "Dec 2025 and Jan 2026, oldest first");
+assert.equal(series?.[11], 30, "Nov 2026 is the last full month");
+assert.equal(await fetchMonthlySeries("x", stub({ ok: false, json: async () => ({}) })), null);
+assert.equal(await fetchMonthlySeries("x", (async () => { throw new Error("offline"); }) as unknown as typeof fetch), null);
+assert.equal(await fetchMonthlySeries("x", stub({ ok: true, json: async () => ({}) })), null, "no downloads list: null");
 
 console.log("npm checks passed");
