@@ -1,0 +1,15 @@
+{{-- Four numbers under the hero. The downloads stat is left out when npm couldn't say. --}}
+@import { kickPackages, stats } from '../data/content.ts'
+@import { formatCount, sumDownloads } from '../lib/npm.ts'
+@input downloads: Record<string, number | null>
+
+<div class="container-x">
+  <dl class="stats">
+    <div><dt>KickJS packages on npm</dt><dd>{{ kickPackages }}</dd></div>
+    @if (sumDownloads(downloads) !== null) {
+      <div><dt>npm downloads a month</dt><dd>{{ formatCount(sumDownloads(downloads) ?? 0) }}</dd></div>
+    }
+    <div><dt>public repositories</dt><dd>{{ stats.repos }}</dd></div>
+    <div><dt>shipping code since</dt><dd>{{ stats.since }}</dd></div>
+  </dl>
+</div>

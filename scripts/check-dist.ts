@@ -3,9 +3,15 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readdirSync } from "node:fs";
+import { listArticles } from "../src/lib/articles.ts";
+import { listProjects } from "../src/lib/projects.ts";
+import { SITE_URL } from "../src/lib/site.ts";
+import { kickPackages } from "../src/data/content.ts";
 
 const DIST = join(import.meta.dirname, "..", "dist", "client");
-const SITE = "https://forindadev.netlify.app";
+const SITE = SITE_URL;
+// The published articles (drafts left out), read from src/pages/articles: adding a post needs no change here.
+const PUBLISHED = listArticles().map((article) => article.slug);
 
 /** Visible text, tags removed and whitespace collapsed. */
 export function text(html: string): string {
@@ -63,7 +69,8 @@ if (gtagId) {
   const t = text(home);
   const order = [
     "Kenyan software engineer, making tools other developers build on.",
-    "This site is built with clarusjs",
+    "See the frameworks",
+    "public repositories",
     "clarusjs", "KickJS", "kick/db", "z-ui",
     "swala", "kzig", "kick-rs", "clarusjs-vscode", "kickjs-zed",
     "formercial", "fordb", "fcms",
@@ -76,42 +83,59 @@ if (gtagId) {
     assert.ok(found >= 0, `homepage shows "${piece}" after the previous section`);
     at = found + piece.length;
   }
-  const zui = home.slice(home.indexOf('id="z-ui"'), home.indexOf("</article>", home.indexOf('id="z-ui"')));
-  assert.ok(zui.length > 0 && text(zui).includes("Early"), "z-ui card is tagged Early");
-  assert.ok(!text(zui).includes("downloads"), "z-ui shows no download count");
-  const counts = t.match(/npm downloads\/month/g) ?? [];
-  assert.ok(counts.length <= 3, "at most three download counts (clarusjs, KickJS, kick/db)");
-  for (const n of t.matchAll(/(\S+) npm downloads\/month/g)) assert.match(n[1], /^\d+(\.\d)?[kM]?$/, `count looks right: ${n[1]}`);
-  assert.ok(!/NaN|undefined|null npm/.test(text(home.replace(/<pre[\s\S]*?<\/pre>/g, ""))), "no broken values on the page (code samples aside)");
+  assert.ok(!t.includes("This site is built with clarusjs ↗"), "the old badge is gone");
+  assert.ok(home.includes("ships no JavaScript"), "the hero's code panel says what it ships");
+  assert.ok(!/&amp;lt;|&#x26;lt;/.test(home), "code samples are escaped once, not twice");
+  assert.match(home, /class="[^"]*graticule/, "the hero sits on the graticule");
+  const stats = home.slice(home.indexOf('class="stats'), home.indexOf("</dl>", home.indexOf('class="stats')));
+  assert.ok(text(stats).includes("2019") && text(stats).includes("210"), "stats row");
+  assert.ok(text(stats).includes(`${22}`), "KickJS package count");
+  const work = home.slice(home.indexOf('id="work"'), home.indexOf("</section>", home.indexOf('id="work"')));
+  const projects = listProjects();
+  assert.equal((work.match(/class="tile project-card/g) ?? []).length, 4, "four project cards");
+  for (const p of projects) {
+    assert.match(work, new RegExp(`id="${p.slug}"[^>]*class="tile project-card`), `${p.slug} card`);
+    assert.equal(work.includes(`href="/work/${p.slug}"`), !p.draft, `${p.slug}: linked exactly when published`);
+  }
+  const zui = work.slice(work.indexOf('id="z-ui"'), work.indexOf("</article>", work.indexOf('id="z-ui"')));
+  assert.ok(text(zui).includes("Early") && !text(zui).includes("downloads"), "z-ui: Early, no count");
+  assert.ok(!/NaN|undefined|null npm|null downloads/.test(text(home.replace(/<pre[\s\S]*?<\/pre>/g, ""))), "no broken values on the page (code samples aside)");
+  if (process.env.NPM_OFFLINE) {
+    assert.ok(!home.includes('class="downloads-chart'), "offline: no chart");
+    assert.ok(!t.includes("npm downloads a month"), "offline: no downloads stat");
+    assert.ok(!t.includes("downloads/month"), "offline: no counts on the cards");
+  } else if (home.includes('class="downloads-chart')) {
+    // npm can rate-limit a build (Cloudflare 1015 with a 200): then the chart is left out, which is right.
+    const chart = home.slice(home.indexOf('class="downloads-chart'), home.indexOf("</div>", home.indexOf('class="downloads-chart')));
+    const bars = (chart.match(/<i /g) ?? []).length;
+    assert.ok(bars >= 3 && bars <= 12, "the chart has three to twelve months");
+  }
   for (const id of ["work", "about", "experience", "contact"]) assert.ok(home.includes(`id="${id}"`), `section #${id}`);
   assert.match(home, /<meta name="description" content="[^"]*clarusjs[^"]*"/, "home description names clarusjs");
   assert.ok(home.includes('"@type":"Person"'), "Person JSON-LD");
   assert.ok(!t.includes("RTC SDK"), "RTC SDK is gone");
-  // Work section is a bento grid: frameworks and project groups are tiles, each framework marked with its star.
-  const work = home.slice(home.indexOf('id="work"'), home.indexOf("</section>", home.indexOf('id="work"')));
-  assert.match(work, /class="bento[" ]/, "work section is a bento grid");
-  assert.equal((work.match(/class="tile /g) ?? []).length, 7, "three framework tiles, the kick/db spotlight and three project-group tiles");
-  for (const id of ["clarusjs", "kickjs", "z-ui"]) assert.match(work, new RegExp(`id="${id}"[^>]*class="tile `), `${id} is a tile`);
-  // Every other homepage section is a bento grid of tiles too.
-  for (const [id, tiles] of [["writing", 3], ["about", 2], ["experience", 3], ["client-work", 4], ["education", 3], ["contact", 1]] as const) {
-    const start = home.indexOf(`id="${id}"`);
-    assert.ok(start >= 0, `section #${id}`);
-    const section = home.slice(start, home.indexOf("</section>", start));
-    assert.match(section, /class="bento[" ]/, `#${id} is a bento grid`);
-    assert.equal((section.match(/class="tile[" ]/g) ?? []).length, tiles, `#${id} has ${tiles} tiles`);
-  }
+  // Task 4: each section has its own shape, not a grid of cards.
+  const section = (id: string) => { const s = home.indexOf(`id="${id}"`); assert.ok(s >= 0, `#${id}`); return home.slice(s, home.indexOf("</section>", s)); };
+  assert.match(section("work"), /class="project-lists[" ]/, "project groups are divided lists");
+  assert.equal((section("work").match(/class="tile /g) ?? []).length, 4, "only the four project cards are tiles in #work");
+  for (const name of ["swala", "fordb", "framework-patterns-js"]) assert.ok(text(section("work")).includes(name), `${name} listed`);
+  assert.match(section("about"), /class="skills-panel[" ]/, "skills on the dark panel");
+  assert.match(section("experience"), /<ol class="timeline[" ]/, "experience is a timeline");
+  assert.equal((section("experience").match(/class="tile /g) ?? []).length, 0, "no cards in experience");
+  assert.match(text(section("experience")), /Client work/, "client work sits under experience");
+  assert.ok(home.includes('id="client-work"'), "#client-work keeps its id");
+  assert.ok(text(section("education")).includes("4 certifications"), "education is one line");
+  assert.ok(section("contact").includes("Building something on these tools?"), "contact call to action");
+  assert.match(section("contact"), /class="[^"]*graticule/, "contact sits on the graticule");
+  const homeCss = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
+  assert.match(homeCss, /--panel-dark:/, "the dark panel has its own token (light and dark values)");
+  assert.ok(homeCss.includes("body:before") || homeCss.includes("body::before"), "the star field is still there");
+  assert.match(homeCss, /@keyframes twinkle/, "the stars still twinkle");
 }
 
 // Task 6: articles
 {
-  const SLUGS = [
-    "building-kickjs-for-the-world",
-    "kickjs-api-performance",
-    "kickjs-cron-jobs",
-    "kickjs-flags-contributors-assets",
-    "kickjs-realtime-websockets",
-    "kickjs-tasks-api-mongodb",
-  ];
+  const SLUGS = PUBLISHED;
   const page = (slug: string) =>
     existsSync(join(DIST, "articles", slug, "index.html")) ? read(`articles/${slug}/index.html`) : read(`articles/${slug}.html`);
   const index = text(read("articles/index.html"));
@@ -131,7 +155,7 @@ if (gtagId) {
   // Inbound #anchors keep working: every heading id the old React site had (legacy-anchors.json, taken from the
   // live site before the switch) still exists, as a heading id or a legacy anchor.
   const legacy: Record<string, string[]> = JSON.parse(readFileSync(join(import.meta.dirname, "legacy-anchors.json"), "utf8"));
-  assert.deepEqual(Object.keys(legacy).sort(), SLUGS);
+  for (const slug of Object.keys(legacy)) assert.ok(SLUGS.includes(slug), `${slug} (on the old site) is still published`);
   for (const [slug, ids] of Object.entries(legacy)) {
     const html = page(slug);
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}#${id} still resolves`);
@@ -160,11 +184,34 @@ if (gtagId) {
   assert.ok(home.includes('href="/articles/'), "homepage links latest articles");
 }
 
+// Project pages: src/pages/work/*.md, drafts until Felix rewrites their stories.
+{
+  const projects = listProjects();
+  assert.deepEqual(projects.map((p) => p.slug), ["clarusjs", "kickjs", "kick-db", "z-ui"]);
+  const sitemap = read("sitemap.xml");
+  const rss = read("articles/rss.xml");
+  for (const p of projects) {
+    const html = existsSync(join(DIST, "work", p.slug, "index.html")) ? read(`work/${p.slug}/index.html`) : read(`work/${p.slug}.html`);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}/work/${p.slug}">`), `${p.slug} canonical`);
+    assert.ok(html.includes('"@type":"SoftwareSourceCode"'), `${p.slug} JSON-LD`);
+    assert.ok(text(html).includes("The story"), `${p.slug} has its story section`);
+    assert.ok(!rss.includes(`/work/${p.slug}`), `${p.slug} is not in the RSS`);
+    assert.equal(html.includes('content="noindex"'), p.draft, `${p.slug}: noindex exactly when a draft`);
+    assert.equal(sitemap.includes(`/work/${p.slug}`), !p.draft, `${p.slug}: in the sitemap exactly when published`);
+    for (const other of projects.filter((o) => o !== p)) assert.equal(html.includes(`href="/work/${other.slug}"`), !other.draft || p.draft, `${p.slug} links ${other.slug} unless a published page would link a draft`);
+  }
+  assert.ok(!read("articles/index.html").includes("/work/"), "articles list has no project pages");
+}
+
 // Task 7: feeds, and absolute URLs everywhere
 {
   const rss = read("articles/rss.xml");
   const items = [...rss.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]).slice(1);
-  assert.equal(items.length, 6, "RSS lists every published article");
+  assert.deepEqual(
+    items.map((url) => url.slice(`${SITE}/articles/`.length)).sort(),
+    [...PUBLISHED].sort(),
+    "RSS lists every published article, and nothing else",
+  );
   for (const url of items) {
     assert.ok(url.startsWith(`${SITE}/articles/`), `RSS link is absolute: ${url}`);
     const slug = url.slice(`${SITE}/articles/`.length);
@@ -219,26 +266,25 @@ if (gtagId) {
   }
 }
 
-// KickJS lists every published package: 6 described, the rest by name, and the count matches.
+// The project pages carry the reference: KickJS's 22 packages (equal to the homepage stat), kick/db's code and docs,
+// clarusjs's 9 add-ons; every code sample highlighted at build, the hero's too.
 {
   const home = read("index.html");
-  const kick = home.slice(home.indexOf('id="kickjs"'), home.indexOf('id="kick-db"'));
+  const page = (slug: string) => (existsSync(join(DIST, "work", slug, "index.html")) ? read(`work/${slug}/index.html`) : read(`work/${slug}.html`));
+  // Markdown writes "@" as &#64;.
+  const at = (html: string) => html.replace(/&#64;/g, "@");
+  const kick = at(page("kickjs")), db = at(page("kick-db")), clarus = at(page("clarusjs"));
   const names = new Set(kick.match(/@forinda\/kickjs[a-z-]*/g));
-  assert.equal(names.size, 22, "KickJS card names all 22 packages");
-  assert.ok(kick.includes("All 22 packages") && text(home).includes("grew into 22 packages"), "KickJS package count is 22");
+  assert.equal(names.size, kickPackages, "KickJS page names every package, as many as the homepage stat says");
+  assert.ok(text(home).includes("grew into 22 packages") && kickPackages === 22, "KickJS package count is 22");
   assert.ok(!home.includes("17 packages"), "no stale package count");
-  // kick/db, the ORM, has its own tile right after KickJS: code sample and docs link.
-  const db = home.slice(home.indexOf('id="kick-db"'), home.indexOf('id="z-ui"'));
-  assert.ok(home.indexOf('id="kickjs"') < home.indexOf('id="kick-db"'), "kick/db tile follows KickJS");
-  assert.ok(db.includes("createDbClient") && db.includes("https://kickjs.app/guide/database"), "kick/db tile has code and docs");
-  // clarusjs lists its nine add-on packages.
-  const clarus = home.slice(home.indexOf('id="clarusjs"'), home.indexOf('id="kickjs"'));
-  assert.equal(new Set(clarus.match(/@clarusjs\/[a-z-]+/g)).size, 9, "clarusjs card names its 9 packages");
-  // Code samples are highlighted at build (highlightTemplates), with the same light/dark Shiki colours as articles.
-  for (const [id, panel] of [["clarusjs", clarus], ["kickjs", kick], ["kick-db", db]]) {
-    assert.match(panel, /<pre[^>]*class="[^"]*shiki[\s\S]*?--shiki-dark:/, `${id} code sample is highlighted`);
+  assert.ok(db.includes("createDbClient") && db.includes("https://kickjs.app/guide/database"), "kick/db page has code and docs");
+  assert.equal(new Set(clarus.match(/@clarusjs\/[a-z-]+/g)).size, 9, "clarusjs page names its 9 packages");
+  for (const [id, html] of [["clarusjs", clarus], ["kickjs", kick], ["kick-db", db], ["home", home]]) {
+    assert.match(html, /<pre[^>]*class="[^"]*shiki[\s\S]*?--shiki-dark:/, `${id} code sample is highlighted`);
   }
   assert.ok(text(clarus).replace(/&#123;/g, "{").replace(/&#125;/g, "}").includes("Clicked {{ count }} times"), "clarusjs sample shows its template braces as text");
+  assert.ok(text(clarus).includes("defProps"), "clarusjs sample uses the current script form");
   const css = readdirSync(join(DIST, "assets", "css", "src", "styles")).map((f) => read(`assets/css/src/styles/${f}`)).join("");
   assert.match(css, /(^|[},])pre code span{color:var\(--shiki-light\)/, "Shiki colours apply to every code block");
 }

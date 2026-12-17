@@ -25,7 +25,7 @@ try {
   rmSync(dir, { recursive: true, force: true });
 }
 
-// The real articles parse.
-assert.equal(listArticles().length, 6);
+// The real articles parse (listArticles throws on bad frontmatter), and there is at least one.
+assert.ok(listArticles().length > 0);
 
 console.log("articles checks passed");

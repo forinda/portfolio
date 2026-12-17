@@ -1,0 +1,9 @@
+{{-- Monthly npm downloads as CSS bars, oldest first (up to a year). No JavaScript. --}}
+@input series: number[]
+@input label: string
+
+<div class="downloads-chart" role="img" [aria-label]="label">
+  @for (n of series; track $index) {
+    <i [style]="'height: ' + Math.max(4, Math.round((n / Math.max(1, ...series)) * 100)) + '%'"></i>
+  }
+</div>

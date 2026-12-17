@@ -1,0 +1,29 @@
+{{-- A project page's header: its star, name, tagline, numbers, links and install command. Its loader adds downloads. --}}
+@import type { ProjectPage } from '../lib/projects.ts'
+@import { formatCount } from '../lib/npm.ts'
+@import copyButton from './copy-button.tscl'
+@import linkList from './link-list.tscl'
+@input project: ProjectPage
+@input downloads: number | null = null
+
+<header class="flex max-w-[68ch] flex-col gap-4">
+  <a href="/#work" class="link self-start text-sm">← Work</a>
+  <h1 class="flex items-center gap-3 font-serif text-[clamp(2.5rem,6vw,4rem)] leading-[1.05]">
+    <icon name="lucide:sparkle" class="size-7 shrink-0 fill-current" [style]="'color: var(--star-' + (project.slug === 'kick-db' ? 'kickjs' : project.slug) + ')'" />
+    {{ project.title }}
+    @if (project.early) {
+      <span class="rounded-full border border-current px-2.5 py-0.5 font-sans text-xs">Early</span>
+    }
+  </h1>
+  <p class="text-lg text-ink-muted">{{ project.tagline }}</p>
+  @if (downloads !== null) {
+    <p class="text-sm"><span class="font-semibold tabular-nums">{{ formatCount(downloads) }}</span> npm downloads/month</p>
+  }
+  <link-list [links]="project.links" />
+  @if (project.command) {
+    <div class="code-panel flex items-center justify-between gap-4 border border-rule bg-paper px-4 py-3 font-mono text-[0.8125rem]">
+      <code class="overflow-x-auto whitespace-nowrap"><span class="select-none text-ink-muted">$ </span>{{ project.command }}</code>
+      <copy-button [text]="project.command" [label]="'Copy install command'" attach="interaction" />
+    </div>
+  }
+</header>

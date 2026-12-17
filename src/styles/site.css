@@ -17,6 +17,8 @@
   --star-clarusjs: #0e7c86;
   --star-kickjs: #b45309;
   --star-z-ui: #6d4ed8;
+  /* The skills panel: dark in both themes, a step lighter than the page at night so it still reads as a panel. */
+  --panel-dark: #14172e;
   color-scheme: light;
 }
 
@@ -35,6 +37,7 @@
     --star-clarusjs: #4fd1c5;
     --star-kickjs: #f6ad55;
     --star-z-ui: #a78bfa;
+    --panel-dark: #1b2040;
     color-scheme: dark;
   }
 
@@ -61,6 +64,7 @@
 }
 
 .dark {
+  --panel-dark: #1b2040;
   --paper: #0c0f22;
   --ink: #e8e9f5;
   --ink-muted: #a3a7c7;
@@ -165,13 +169,9 @@ body::after {
   .bento {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .bento > #clarusjs,
-  .bento > #kickjs,
-  .bento > #kick-db,
   .bento > .tile-teaching {
     grid-column: span 12;
   }
-  .bento > #z-ui,
   .bento > .tile-tools {
     grid-column: span 5;
   }
@@ -485,4 +485,189 @@ pre code span {
   @media (width >= 48rem) {
     padding-inline: 2rem;
   }
+}
+
+/* The four project cards: clarusjs tall with its chart, KickJS and kick/db beside it, z-ui wide under them. One column
+   on phones. A published card is one link (its title's ::after covers the card). */
+.project-bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (width >= 64rem) {
+  .project-bento {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* clarusjs is tall only when it has its chart to fill it; otherwise z-ui takes the whole second row. */
+  .project-bento > #clarusjs:has(.downloads-chart) {
+    grid-row: span 2;
+  }
+  .project-bento > #z-ui {
+    grid-column: span 2;
+  }
+  .project-bento:not(:has(.downloads-chart)) > #z-ui {
+    grid-column: span 3;
+  }
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card-link:focus-visible {
+  outline: none;
+}
+.project-card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.downloads-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 7.5rem;
+  margin-block: 0.5rem;
+}
+.downloads-chart > i {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: var(--star-color, var(--accent));
+  opacity: 0.85;
+}
+
+/* A small uppercase label over a section's title. */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.button {
+  display: inline-block;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--tile);
+  padding: 0.625rem 1.125rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color 0.2s;
+}
+.button:hover {
+  border-color: var(--ink);
+}
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* The graticule: star-chart lines behind the hero and the contact section, fading out from the middle. It sits under
+   the content (the mask is on the ::before, never on the text) and the stars show through it. */
+.graticule {
+  position: relative;
+  isolation: isolate;
+}
+.graticule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --line: color-mix(in oklab, var(--accent) 8%, transparent);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 30%, transparent 75%);
+}
+
+/* Four numbers between rules under the hero: two columns on phones. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+  margin: 0;
+}
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 1.25rem 1.25rem 1.25rem 0;
+}
+.stats dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+.stats dt {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+@media (width >= 48rem) {
+  .stats {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+  .stats > div + div {
+    border-left: 1px solid var(--rule);
+    padding-left: 1.25rem;
+  }
+}
+
+/* The smaller projects: three divided lists from tablets up, one column on phones. */
+.project-lists {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (width >= 48rem) {
+  .project-lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.divided > li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.skills-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-radius: 14px;
+  background: var(--panel-dark);
+  color: #e8e9f5;
+  padding: 1.75rem;
+}
+
+/* Experience: a rule down the left, a dot per job, the current one filled. */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  border-left: 1px solid var(--rule);
+  padding-left: 1.75rem;
+}
+.timeline > li {
+  position: relative;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.75rem - 5px);
+  top: 0.35rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: var(--paper);
+}
+.timeline > li:first-child::before {
+  background: var(--accent);
 }

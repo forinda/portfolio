@@ -1,14 +1,15 @@
 @import { socialLinks } from '../data/content.ts'
 
-<section-block id="contact" title="Contact">
-  <div class="bento">
-    <div class="tile flex flex-col gap-6 lg:col-span-12">
-      <p class="max-w-[32ch] font-serif text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight">Open to remote roles, contracts and open-source collaboration.</p>
-      <ul class="flex flex-wrap gap-x-8 gap-y-2 text-[1.0625rem]">
-        <li><a [href]="'mailto:' + socialLinks.email" class="link">{{ socialLinks.email }}</a></li>
-        <li><a [href]="socialLinks.linkedin" target="_blank" rel="noopener noreferrer" class="link">LinkedIn<span aria-hidden="true"> ↗</span></a></li>
-        <li><a [href]="socialLinks.github" target="_blank" rel="noopener noreferrer" class="link">GitHub<span aria-hidden="true"> ↗</span></a></li>
-      </ul>
-    </div>
+<section id="contact" aria-labelledby="contact-title" class="graticule py-16 md:py-20">
+  <div class="container-x flex flex-col items-center gap-5 text-center">
+    <p class="eyebrow">Contact</p>
+    <h2 id="contact-title" class="max-w-[22ch] font-serif text-[clamp(2rem,4vw,3rem)] leading-tight">Building something on these tools?</h2>
+    <p class="max-w-[52ch] text-ink-muted">Open to remote roles, contracts and open-source collaboration.</p>
+    <p class="flex flex-wrap justify-center gap-3">
+      <a [href]="'mailto:' + socialLinks.email" class="button button-primary">Email me</a>
+      <a [href]="socialLinks.github" target="_blank" rel="noopener noreferrer" class="button">GitHub<span aria-hidden="true"> ↗</span></a>
+      <a [href]="socialLinks.linkedin" target="_blank" rel="noopener noreferrer" class="button">LinkedIn<span aria-hidden="true"> ↗</span></a>
+    </p>
+    <p class="text-sm text-ink-muted">{{ socialLinks.email }}</p>
   </div>
-</section-block>
+</section>

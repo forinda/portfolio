@@ -1,11 +1,28 @@
+{{-- The hero: who, what, and on the right this component's own template, to show what a page ships. --}}
 @import { hero } from '../data/content.ts'
 
-<section aria-labelledby="intro-title" class="container-x flex flex-col gap-6 pt-12 pb-16 md:pt-20 md:pb-24">
-  <h1 id="intro-title" class="max-w-[20ch] font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.08]">{{ hero.statement }}</h1>
-  <p class="max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink-muted">{{ hero.intro }}</p>
-  <p class="text-sm text-ink-muted">
-    <a href="https://clarusjs.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-rule px-3 py-1.5 transition-colors hover:border-ink hover:text-ink">
-      <span aria-hidden="true">◆</span> This site is built with clarusjs<span aria-hidden="true"> ↗</span>
-    </a>
-  </p>
+<section aria-labelledby="intro-title" class="graticule">
+  <div class="container-x grid items-center gap-12 pt-12 pb-16 md:pt-20 md:pb-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+    <div class="flex flex-col gap-6">
+      <p class="eyebrow">Kenya · building in the open</p>
+      <h1 id="intro-title" class="max-w-[20ch] font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.08]">{{ hero.statement }}</h1>
+      <p class="max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink-muted">{{ hero.intro }}</p>
+      <p class="flex flex-wrap gap-3">
+        <a href="#work" class="button button-primary">See the frameworks</a>
+        <a href="/articles" class="button">Read the articles</a>
+      </p>
+    </div>
+    <figure class="code-panel min-w-0 overflow-hidden border border-rule bg-tile shadow-[0_20px_40px_-24px_rgb(20_23_46/0.35)]">
+      <figcaption class="flex justify-between gap-4 border-b border-rule px-4 py-2 font-mono text-xs text-ink-muted">
+        <span>src/components/site-hero.tscl</span><span class="text-[var(--star-clarusjs)]">this page</span>
+      </figcaption>
+<pre><code verbatim lang="tscl">@import { hero } from '../data/content.ts'
+
+<section class="hero">
+  <h1>{{ hero.statement }}</h1>
+  <p>{{ hero.intro }}</p>
+</section></code></pre>
+      <p class="border-t border-rule px-4 py-2.5 text-xs text-ink-muted">No &lt;script&gt;, so this part ships no JavaScript. <a href="https://clarusjs.com" target="_blank" rel="noopener noreferrer" class="link">Built with clarusjs</a>.</p>
+    </figure>
+  </div>
 </section>

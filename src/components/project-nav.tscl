@@ -1,0 +1,12 @@
+{{-- The other projects, at the end of a project page. --}}
+@import type { ProjectPage } from '../lib/projects.ts'
+@input others: ProjectPage[] = []
+
+<nav aria-label="Other projects" class="grid gap-6 sm:grid-cols-3">
+  @for (other of others; track other.slug) {
+    <a [href]="'/work/' + other.slug" class="flex flex-col gap-1">
+      <span class="link font-serif text-xl">{{ other.title }}</span>
+      <span class="text-sm text-ink-muted">{{ other.tagline }}</span>
+    </a>
+  }
+</nav>

@@ -1,26 +1,14 @@
 export type Link = { label: string; href: string };
 
-export type Framework = {
+export type Project = {
   name: string;
-  /** Element id; defaults to the lowercased name. */
-  id?: string;
-  tagline: string;
-  summary: string;
+  /** One short line for the homepage list. */
+  line: string;
+  /** The longer description, for llms.txt. */
+  description: string;
   links: Link[];
-  /** npm package whose monthly downloads the card shows. */
-  npm?: string;
-  /** Shown with an "Early" tag: real, but not yet used in production. */
-  early?: boolean;
-  /** File name over the code sample; the sample itself is written in src/pages/index.tscl so it's highlighted at build. */
-  file?: string;
-  command?: string;
-  packages?: { name: string; desc: string }[];
-  /** The rest of the published packages, by name only. */
-  morePackages?: string[];
-  allPackages?: Link;
+  note?: string;
 };
-
-export type Project = { name: string; description: string; links: Link[]; note?: string };
 
 export const hero = {
   statement: "Kenyan software engineer, making tools other developers build on.",
@@ -76,88 +64,16 @@ export const skills = {
   ],
 };
 
-export const frameworks: Framework[] = [
-  {
-    name: "clarusjs",
-    tagline: "Clear, compiled views",
-    summary:
-      "A web framework that compiles templates to plain server HTML and ships JavaScript only for the interactive islands. SSR, SSG and CSR from one component model, on Vite, with type-checked props and errors that name the file, line and column.",
-    npm: "clarusjs",
-    file: "click-counter.tscl",
-    command: "npm add clarusjs",
-    packages: [
-      { name: "@clarusjs/content", desc: "Markdown pages with frontmatter, layouts and components" },
-      { name: "@clarusjs/ui", desc: "Styled, accessible components, light and dark" },
-      { name: "@clarusjs/ui-primitives", desc: "Focus, typeahead, dismiss and positioning behaviours" },
-      { name: "@clarusjs/editor", desc: "Rich-text editor that also validates and renders on the server" },
-      { name: "@clarusjs/language-server", desc: "Template errors and completion in any editor" },
-      { name: "@clarusjs/ai", desc: "MCP server, AGENTS.md and an agent skill" },
-    ],
-    morePackages: ["theme-docs", "eslint-plugin", "prettier-plugin"].map((p) => `@clarusjs/${p}`),
-    links: [
-      { label: "Docs", href: "https://clarusjs.com" },
-      { label: "UI", href: "https://ui.clarusjs.com" },
-      { label: "GitHub", href: "https://github.com/forinda/clarusjs" },
-    ],
-  },
-  {
-    name: "KickJS",
-    tagline: "Type-safe backends on Vite",
-    summary:
-      "A production-grade, decorator-driven Node.js framework for TypeScript. NestJS ergonomics without the weight: dependency injection, modules and generators, end-to-end types from Zod and Vite, and your choice of Express, Fastify or h3 underneath.",
-    command: "npx @forinda/kickjs-cli new my-api",
-    file: "hello.controller.ts",
-    npm: "@forinda/kickjs",
-    packages: [
-      { name: "@forinda/kickjs", desc: "Core: DI, decorators, pluggable HTTP runtimes" },
-      { name: "@forinda/kickjs-cli", desc: "Scaffolding, generators and custom commands" },
-      { name: "@forinda/kickjs-db", desc: "Code-first ORM with reversible migrations" },
-      { name: "@forinda/kickjs-client", desc: "Typed fetch client, end-to-end response types" },
-      { name: "@forinda/kickjs-ws", desc: "WebSocket controllers on ws or Socket.IO" },
-      { name: "@forinda/kickjs-ai", desc: "AI providers, tools, streaming, RAG and agents" },
-    ],
-    morePackages: [
-      "di", "vite", "schema", "view", "view-language-server", "testing", "swagger", "devtools",
-      "devtools-kit", "queue", "mcp", "grpc", "inertia", "storage", "lint", "cli-kit",
-    ].map((p) => `@forinda/kickjs-${p}`),
-    allPackages: { label: "All 22 packages", href: "https://kickjs.app" },
-    links: [
-      { label: "Docs", href: "https://kickjs.app" },
-      { label: "GitHub", href: "https://github.com/forinda/kick-js" },
-    ],
-  },
-  {
-    name: "z-ui",
-    tagline: "Desktop UI in Zig, from scratch",
-    summary:
-      "A lean, composable, cross-platform desktop UI framework in Zig, built from the ground up: its own Wayland, Win32 and Cocoa backends, software renderer and font engine. No toolkit underneath.",
-    early: true,
-    links: [
-      { label: "Site", href: "https://forinda.github.io/z-ui-website" },
-      { label: "GitHub", href: "https://github.com/forinda/z-ui" },
-    ],
-  },
-];
+/** The homepage's stats row. Updated by hand: the build calls no GitHub API. */
+export const stats = { repos: 210, since: 2019 };
 
-/** kick/db, the KickJS ORM: big enough for its own tile, after KickJS. */
-export const kickDb: Framework = {
-  name: "kick/db",
-  id: "kick-db",
-  tagline: "The KickJS ORM",
-  summary:
-    "A code-first schema, fully typed queries, and migrations generated from schema changes, on PostgreSQL, MySQL or SQLite. Comes with guides for moving from Prisma, Drizzle, TypeORM or Sequelize.",
-  npm: "@forinda/kickjs-db",
-  command: "kick add db",
-  file: "db.ts",
-  links: [
-    { label: "Docs", href: "https://kickjs.app/guide/database" },
-    { label: "GitHub", href: "https://github.com/forinda/kick-js/tree/main/packages/db" },
-  ],
-};
+/** KickJS's published packages (src/pages/work/kickjs.md lists them; check-dist keeps the two equal). */
+export const kickPackages = 22;
 
 export const builtOn: Project[] = [
   {
     name: "swala",
+    line: "A fast code editor in Zig, for agents and collaboration",
     note: "on z-ui",
     description:
       "A fast code editor in Zig, built on z-ui: files of any size, every action a command, made for agents and collaboration.",
@@ -168,6 +84,7 @@ export const builtOn: Project[] = [
   },
   {
     name: "kzig",
+    line: "KickJS's model in Zig, on std.http or http.zig",
     note: "KickJS for Zig",
     description:
       "KickJS's model in Zig: modules, comptime dependency injection, controllers, middleware, adapters and graceful shutdown on std.http or http.zig.",
@@ -178,6 +95,7 @@ export const builtOn: Project[] = [
   },
   {
     name: "kick-rs",
+    line: "KickJS's model in Rust, on axum and tokio",
     note: "KickJS for Rust",
     description:
       "KickJS's model in Rust on axum and tokio: modules, compile-time dependency injection, typed context contributors, opt-in OpenAPI and a cargo kick CLI.",
@@ -188,6 +106,7 @@ export const builtOn: Project[] = [
   },
   {
     name: "clarusjs-vscode",
+    line: ".tscl templates in VS Code: errors, completion, renames",
     note: "for clarusjs",
     description:
       ".tscl templates in VS Code: template errors, HTML, CSS and Emmet, component references and renames, highlighting and snippets.",
@@ -197,6 +116,7 @@ export const builtOn: Project[] = [
   },
   {
     name: "kickjs-zed",
+    line: ".kick templates in the Zed editor, written in Rust",
     note: "for KickJS",
     description:
       "KickJS .kick template support for the Zed editor: diagnostics, completion, hover, go to definition and formatting. Written in Rust.",
@@ -210,6 +130,7 @@ export const builtOn: Project[] = [
 export const tools: Project[] = [
   {
     name: "formercial",
+    line: "Product commercials from programmable scenes, out as MP4",
     description:
       "Short product commercials from programmable scenes: live preview, recorded or generated voice, and MP4 out in 16:9, 9:16 and 1:1.",
     links: [
@@ -219,6 +140,7 @@ export const tools: Project[] = [
   },
   {
     name: "fordb",
+    line: "A keyboard-first desktop client for PostgreSQL, SQLite, MongoDB",
     description:
       "A keyboard-first desktop client for PostgreSQL, SQLite and MongoDB. Every destructive change is shown as SQL and confirmed before it runs.",
     links: [
@@ -228,6 +150,7 @@ export const tools: Project[] = [
   },
   {
     name: "fcms",
+    line: "A self-hostable CMS where the whole site is one readable file",
     description:
       "A self-hostable CMS where your whole site is one readable file, edited through the admin, the CLI, or an AI agent over MCP. Postgres runs inside the process, so there is nothing to set up.",
     links: [
@@ -240,6 +163,7 @@ export const tools: Project[] = [
 export const teaching: Project[] = [
   {
     name: "learn-zig-with-forinda",
+    line: "Learn Zig 0.17 by building a terminal racing game",
     description: "Zero to hero in Zig: learn Zig 0.17 by building a terminal racing game.",
     links: [
       { label: "Course", href: "https://forinda.github.io/learn-zig-with-forinda/" },
@@ -248,6 +172,7 @@ export const teaching: Project[] = [
   },
   {
     name: "framework-patterns-js",
+    line: "Framework patterns, learned by reading real framework source",
     description:
       "The patterns JavaScript and TypeScript frameworks are built from, learned by reading real framework source.",
     links: [{ label: "GitHub", href: "https://github.com/forinda/framework-patterns-js" }],
@@ -339,7 +264,7 @@ export const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Felix Orinda",
-  url: "https://forindadev.netlify.app/",
+  url: "https://forinda.org/",
   jobTitle: "Software Engineer",
   nationality: { "@type": "Country", name: "Kenya" },
   sameAs: [socialLinks.github, socialLinks.linkedin],

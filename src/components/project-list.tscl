@@ -1,22 +1,22 @@
-{{-- A titled group of smaller projects, as one bento tile. --}}
+{{-- A titled group of smaller projects as a divided list: name, note and one line each; the item links to its first link. --}}
 @import type { Project } from '../data/content.ts'
 @input title: string
 @input projects: Project[]
-@input tile: string
 
-<div [class]="'tile flex flex-col gap-2 ' + tile">
-  <h3 class="font-serif text-2xl">{{ title }}</h3>
-  <ul class="flex flex-col">
+<div class="flex flex-col gap-3">
+  <h3 class="eyebrow text-ink-muted">{{ title }}</h3>
+  <ul class="divided">
     @for (project of projects; track project.name) {
-      <li class="flex flex-col gap-2 border-t border-rule py-5 first:border-t-0 last:pb-0">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h4 class="font-serif text-xl">{{ project.name }}</h4>
-          <link-list [links]="project.links" />
-        </div>
-        @if (project.note) {
-          <p class="text-sm text-ink-muted">{{ project.note }}</p>
-        }
-        <p class="max-w-[65ch] leading-relaxed text-ink-muted">{{ project.description }}</p>
+      <li>
+        <a [href]="project.links[0].href" target="_blank" rel="noopener noreferrer" class="group flex flex-col gap-1 py-3">
+          <span class="flex flex-wrap items-baseline gap-x-2">
+            <span class="font-mono text-[0.9375rem] font-semibold group-hover:text-accent">{{ project.name }}<span aria-hidden="true" class="text-ink-muted"> ↗</span></span>
+            @if (project.note) {
+              <span class="text-xs text-ink-muted">{{ project.note }}</span>
+            }
+          </span>
+          <span class="text-sm text-ink-muted">{{ project.line }}</span>
+        </a>
       </li>
     }
   </ul>

@@ -1,5 +1,5 @@
 /** The public address: canonical URLs, feeds and llms.txt. Matches site.url in vite.config.ts. */
-export const SITE_URL = "https://forindadev.netlify.app";
+export const SITE_URL = "https://forinda.org";
 
 export function escapeXml(text: string): string {
   return text
