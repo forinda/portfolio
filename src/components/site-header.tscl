@@ -3,7 +3,10 @@
 
 <header id="top" class="sticky top-0 z-40 border-b border-rule bg-paper">
   <div class="container-x flex items-center justify-between py-4">
-    <a href="/" class="font-serif text-xl">Felix Orinda</a>
+    <a href="/" class="flex items-center gap-2.5 font-serif text-xl">
+      <svg class="site-mark size-7 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 56V10h24M10 32h12" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="40.7" cy="40.7" r="9" stroke="var(--accent)" stroke-width="5" fill="none"/><circle cx="40.7" cy="40.7" r="3.2" fill="var(--accent)"/><path d="M56 46v10H46" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="square" stroke-linejoin="miter"/></svg>
+      Felix Orinda
+    </a>
 
     <nav aria-label="Primary" class="hidden md:block">
       <ul class="flex gap-8 text-sm">
