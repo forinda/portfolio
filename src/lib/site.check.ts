@@ -5,7 +5,7 @@ import { escapeXml, formatDate, SITE_URL } from "./site.ts";
 
 assert.equal(escapeXml(`a&b<"'>`), "a&amp;b&lt;&quot;&apos;&gt;");
 assert.equal(formatDate("2026-09-15"), "15 Sept 2026");
-assert.equal(SITE_URL, "https://forindadev.netlify.app");
+assert.equal(SITE_URL, "https://forinda.org");
 
 const { frameworks, builtOn, tools, teaching, clientWork } = content;
 assert.deepEqual(frameworks.map((f) => f.name), ["clarusjs", "KickJS", "z-ui"]);

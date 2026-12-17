@@ -12,7 +12,7 @@ export default defineConfig({
       // Static pages; on Netlify, redirects become real 301s.
       adapter: "netlify",
       // Canonical URLs, social cards, sitemap.xml and robots.txt.
-      site: { url: "https://forindadev.netlify.app", name: "Felix Orinda", image: "/forinda.png" },
+      site: { url: "https://forinda.org", name: "Felix Orinda", image: "/forinda.png" },
       head: {
         titleTemplate: "%s | Felix Orinda",
         tags: [

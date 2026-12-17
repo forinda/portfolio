@@ -3,9 +3,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readdirSync } from "node:fs";
+import { listArticles } from "../src/lib/articles.ts";
+import { SITE_URL } from "../src/lib/site.ts";
 
 const DIST = join(import.meta.dirname, "..", "dist", "client");
-const SITE = "https://forindadev.netlify.app";
+const SITE = SITE_URL;
+// The published articles (drafts left out), read from src/pages/articles: adding a post needs no change here.
+const PUBLISHED = listArticles().map((article) => article.slug);
 
 /** Visible text, tags removed and whitespace collapsed. */
 export function text(html: string): string {
@@ -104,14 +108,7 @@ if (gtagId) {
 
 // Task 6: articles
 {
-  const SLUGS = [
-    "building-kickjs-for-the-world",
-    "kickjs-api-performance",
-    "kickjs-cron-jobs",
-    "kickjs-flags-contributors-assets",
-    "kickjs-realtime-websockets",
-    "kickjs-tasks-api-mongodb",
-  ];
+  const SLUGS = PUBLISHED;
   const page = (slug: string) =>
     existsSync(join(DIST, "articles", slug, "index.html")) ? read(`articles/${slug}/index.html`) : read(`articles/${slug}.html`);
   const index = text(read("articles/index.html"));
@@ -131,7 +128,7 @@ if (gtagId) {
   // Inbound #anchors keep working: every heading id the old React site had (legacy-anchors.json, taken from the
   // live site before the switch) still exists, as a heading id or a legacy anchor.
   const legacy: Record<string, string[]> = JSON.parse(readFileSync(join(import.meta.dirname, "legacy-anchors.json"), "utf8"));
-  assert.deepEqual(Object.keys(legacy).sort(), SLUGS);
+  for (const slug of Object.keys(legacy)) assert.ok(SLUGS.includes(slug), `${slug} (on the old site) is still published`);
   for (const [slug, ids] of Object.entries(legacy)) {
     const html = page(slug);
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${slug}#${id} still resolves`);
@@ -164,7 +161,11 @@ if (gtagId) {
 {
   const rss = read("articles/rss.xml");
   const items = [...rss.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]).slice(1);
-  assert.equal(items.length, 6, "RSS lists every published article");
+  assert.deepEqual(
+    items.map((url) => url.slice(`${SITE}/articles/`.length)).sort(),
+    [...PUBLISHED].sort(),
+    "RSS lists every published article, and nothing else",
+  );
   for (const url of items) {
     assert.ok(url.startsWith(`${SITE}/articles/`), `RSS link is absolute: ${url}`);
     const slug = url.slice(`${SITE}/articles/`.length);

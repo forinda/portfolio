@@ -1,6 +1,6 @@
 # Felix Orinda: portfolio
 
-My site, [forindadev.netlify.app](https://forindadev.netlify.app). Built with [clarusjs](https://clarusjs.com): every
+My site, [forinda.org](https://forinda.org). Built with [clarusjs](https://clarusjs.com): every
 page is static HTML, and only the interactive bits (theme toggle, mobile menu, copy and share buttons, consent banner)
 ship JavaScript.
 

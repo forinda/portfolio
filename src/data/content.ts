@@ -339,7 +339,7 @@ export const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Felix Orinda",
-  url: "https://forindadev.netlify.app/",
+  url: "https://forinda.org/",
   jobTitle: "Software Engineer",
   nationality: { "@type": "Country", name: "Kenya" },
   sameAs: [socialLinks.github, socialLinks.linkedin],
