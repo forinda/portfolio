@@ -78,7 +78,7 @@ export const builtOn: Project[] = [
     description:
       "A fast code editor in Zig, built on z-ui: files of any size, every action a command, made for agents and collaboration.",
     links: [
-      { label: "Site", href: "https://forinda.github.io/z-ui-website/" },
+      { label: "Site", href: "https://swala.forinda.org" },
       { label: "GitHub", href: "https://github.com/forinda/swala" },
     ],
   },
