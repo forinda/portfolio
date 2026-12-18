@@ -7,7 +7,7 @@ summary: "A lean, composable, cross-platform desktop UI framework in Zig, built 
 order: 4
 early: true
 links:
-  - { label: Site, href: "https://forinda.github.io/z-ui-website" }
+  - { label: Site, href: "https://zui.forinda.org" }
   - { label: GitHub, href: "https://github.com/forinda/z-ui" }
 draft: true
 sitemap: false
