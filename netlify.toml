@@ -5,3 +5,5 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # GA4 measurement id (public: it's in every page). Turns on gtag with Consent Mode and the consent banner.
+  VITE_GTAG_ID = "G-HY7822JZC1"
