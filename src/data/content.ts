@@ -76,11 +76,19 @@ export const builtOn: Project[] = [
     line: "A fast code editor in Zig, for agents and collaboration",
     note: "on z-ui",
     description:
-      "A fast code editor in Zig, built on z-ui: files of any size, every action a command, made for agents and collaboration.",
+      "A fast code editor in Zig, built on z-ui: files of any size, Git, a terminal and a debugger built in, every action a command, made for agents and collaboration.",
     links: [
       { label: "Site", href: "https://swala.forinda.org" },
       { label: "GitHub", href: "https://github.com/forinda/swala" },
     ],
+  },
+  {
+    name: "zui Studio",
+    line: "A visual UI designer in Zig, for zui's screens",
+    note: "on z-ui",
+    description:
+      "A visual UI designer in Zig, built from scratch on z-ui: frames on a canvas, docked panels, and designs saved as zui screens that build with a plain zig build.",
+    links: [{ label: "GitHub", href: "https://github.com/forinda/zui-studio" }],
   },
   {
     name: "kzig",
