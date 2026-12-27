@@ -1,0 +1,60 @@
+name: Pages
+
+# The site on GitHub Pages, at https://forinda.org/ (public/CNAME; the repository's Pages source is GitHub Actions).
+# Checked and built on every pull request; deployed on every push to main, by hand (Actions, Pages, Run workflow) and
+# once a day, so the npm download counts on the homepage stay fresh.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer one waits rather than cancelling one under way.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # GA4 measurement id (public: it's in every page). Turns on gtag with Consent Mode and the consent banner.
+      VITE_GTAG_ID: G-HY7822JZC1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Dates from git.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm check:dist
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist/client
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

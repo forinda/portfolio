@@ -1,6 +1,6 @@
-// After the build: copy every page's x/index.html to x.html. Netlify serves /x from x.html with a 200, but redirects
+// After the build: copy every page's x/index.html to x.html. GitHub Pages serves /x from x.html with a 200, but redirects
 // /x to /x/ when only x/index.html exists, and the site's canonical links, sitemap and RSS all use /x. /x/ still works.
-// ponytail: copies, not moves; drop this once the clarusjs Netlify adapter serves pages without the trailing slash.
+// ponytail: copies, not moves; drop this once the build writes x.html itself.
 import { copyFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
