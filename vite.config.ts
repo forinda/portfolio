@@ -9,8 +9,6 @@ export default defineConfig({
     // Code samples in .tscl templates (<pre><code verbatim lang>), highlighted at build like the articles' code.
     highlightTemplates(),
     clarusjs({
-      // Static pages; on Netlify, redirects become real 301s.
-      adapter: "netlify",
       // Canonical URLs, social cards, sitemap.xml and robots.txt.
       site: { url: "https://forinda.org", name: "Felix Orinda", image: "/forinda.png" },
       head: {
@@ -21,6 +19,8 @@ export default defineConfig({
           ["link", { rel: "icon", href: "/favicon.ico", sizes: "32x32" }],
           ["link", { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }],
           ["meta", { name: "author", content: "Felix Orinda" }],
+          // GitHub Pages sends no Referrer-Policy header; this is the one the site had.
+          ["meta", { name: "referrer", content: "strict-origin-when-cross-origin" }],
           ["meta", { property: "og:locale", content: "en_US" }],
           // public/forinda.png, the site.image clarusjs puts in og:image
           ["meta", { property: "og:image:width", content: "1200" }],
@@ -29,7 +29,9 @@ export default defineConfig({
       },
       // public/fonts isn't hashed, so it isn't cached like /assets: without this every page load revalidated each font
       // and showed fallback text meanwhile. Changing a font file means giving it a new name.
-      headers: { "/fonts/*": { "Cache-Control": "public, max-age=31536000, immutable" } },
+      // GitHub Pages ignores a _headers file and sets its own caching (10 minutes); the referrer policy is a meta tag.
+      // ponytail: fonts and hashed assets revalidate every 10 minutes; a Cloudflare cache rule can cache them longer.
+      headers: false,
       // Written after vite build by scripts/write-feeds.ts, so the link check can't see them yet.
       links: { ignore: ["/articles/rss.xml", "/llms.txt"] },
       // Articles: src/pages/articles/*.md, rendered in the article layout, each code block with a copy button.

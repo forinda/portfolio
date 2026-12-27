@@ -305,11 +305,12 @@ if (gtagId) {
   assert.match(header, /<a href="\/"[^>]*>\s*<svg [^>]*class="site-mark/, "header shows the mark before the name");
 }
 
-// Fonts are cached for a year like hashed assets. With max-age=0 every page load revalidated them, and on a slow round
-// trip font-display: swap showed fallback text first, so pages looked broken while loading.
-assert.match(read("_headers"), /^\/fonts\/\*\n\s+Cache-Control: public, max-age=31536000, immutable$/m, "fonts are cached for a year");
+// GitHub Pages: the custom domain, and no headers file it would ignore.
+assert.equal(read("CNAME").trim(), "forinda.org", "CNAME names forinda.org");
+assert.ok(!existsSync(join(DIST, "_headers")), "no _headers: GitHub Pages ignores it");
+assert.match(home, /<meta name="referrer" content="strict-origin-when-cross-origin"/, "referrer policy as a meta tag");
 
-// Task 8: not-found page (Netlify serves 404.html for unknown paths)
+// Task 8: not-found page (GitHub Pages serves 404.html for unknown paths)
 assert.ok(text(read("404.html")).includes("Page not found"), "404 page");
 
 console.log("dist checks passed");

@@ -45,9 +45,10 @@ Code blocks take a file title as `` ```ts [src/index.ts] ``.
 
 ## Deploy
 
-Netlify builds from `netlify.toml` and publishes `dist/client`. Build environment:
+GitHub Pages, at https://forinda.org (`public/CNAME`; the repository's Pages source is GitHub Actions).
+`.github/workflows/pages.yml` checks and builds `dist/client` on every pull request, and deploys it on every push to
+main, by hand (Actions, Pages, Run workflow) and once a day, so the homepage's npm downloads, read at build time, stay
+fresh. Build environment, set in the workflow:
 
-- `VITE_GTAG_ID`: GA4 measurement id (`G-…`). Without it there is no analytics and no consent banner.
-
-The homepage shows npm downloads, read at build time. `.github/workflows/daily-rebuild.yml` rebuilds the site every
-day through a Netlify build hook stored in the repository secret `NETLIFY_BUILD_HOOK`.
+- `VITE_GTAG_ID`: GA4 measurement id (`G-…`, public: it's in every page). Without it there is no analytics and no
+  consent banner.

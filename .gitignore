@@ -2,7 +2,6 @@
 .env
 /node_modules/
 
-.netlify/
 .playwright-mcp/
 .superpowers/
 superpowers/
