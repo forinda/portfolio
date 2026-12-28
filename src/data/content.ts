@@ -27,7 +27,7 @@ export const skills = {
   categories: [
     {
       name: "Languages",
-      items: ["TypeScript", "JavaScript (ES6+)", "Python", "Go"],
+      items: ["TypeScript", "JavaScript (ES6+)", "Zig", "C", "Python", "Go"],
     },
     {
       name: "Systems & APIs",
@@ -133,6 +133,14 @@ export const builtOn: Project[] = [
       { label: "GitHub", href: "https://github.com/forinda/kickjs-zed" },
     ],
   },
+  {
+    name: "inspo",
+    line: "A UI design library, built with clarusjs",
+    note: "on clarusjs",
+    description:
+      "A UI design library built with clarusjs. November 2026 to present.",
+    links: [{ label: "Site", href: "https://inspo.clarusjs.com" }],
+  },
 ];
 
 export const tools: Project[] = [
@@ -185,6 +193,13 @@ export const teaching: Project[] = [
       "The patterns JavaScript and TypeScript frameworks are built from, learned by reading real framework source.",
     links: [{ label: "GitHub", href: "https://github.com/forinda/framework-patterns-js" }],
   },
+  {
+    name: "tutme",
+    line: "Free systems education, built from scratch in Zig",
+    description:
+      "A free systems education platform: maths, statistics, neural networks and an LLM, each built from scratch in Zig. November 2026 to present.",
+    links: [{ label: "Site", href: "https://tutme.forinda.org" }],
+  },
 ];
 
 export const clientWork: { name: string; role: string; description: string; href: string }[] = [
@@ -232,11 +247,18 @@ export const experience = [
       "Built and shipped the initial Datawise Africa platform and the Datalab Africa collaboration system.",
   },
   {
-    title: "Software Engineer (Contract)",
-    company: "Enaton",
-    period: "Aug 2023 – Oct 2024",
+    title: "Developer (part-time)",
+    company: "Chomoka Studios",
+    period: "Mar 2024 – Present",
     description:
-      "Designed and built backend services, APIs, and data pipelines for production systems.",
+      "Built most of the front end of Learning Africa (learningafrica.com), an online learning platform.",
+  },
+  {
+    title: "Lead Developer",
+    company: "Enaton",
+    period: "Aug 2023 – Aug 2024",
+    description:
+      "Built the deployment workflow and an automatic migration tool for tenant databases. Moved the team's JavaScript codebase to TypeScript, with scripts and code generators that cut new-module development time by about 30%. Built authentication and bank payment integrations (KCB, NBK, Equity) for school-fee collection.",
   },
 ];
 
@@ -255,7 +277,8 @@ export const certifications = [
 ];
 
 export const awards = [
-  { name: "Microsoft Learn Student Ambassador", detail: "Microsoft, January 2022" },
+  { name: "Microsoft Learn Student Ambassador", detail: "Microsoft, July 2021 – early 2023" },
+  { name: "Peer Mentor badge", detail: "Microsoft Learn Student Ambassadors, June 2022" },
 ];
 
 export const socialLinks = {
