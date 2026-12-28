@@ -14,9 +14,9 @@ assert.equal(content.stats.repos, 210);
 assert.equal(content.stats.since, 2019);
 assert.equal(content.kickPackages, 22);
 for (const p of [...builtOn, ...tools, ...teaching]) assert.ok(p.line && p.line.length <= 70, `${p.name}: one short line`);
-assert.deepEqual(builtOn.map((p) => p.name), ["swala", "zui Studio", "kzig", "kick-rs", "clarusjs-vscode", "kickjs-zed"]);
+assert.deepEqual(builtOn.map((p) => p.name), ["swala", "zui Studio", "kzig", "kick-rs", "clarusjs-vscode", "kickjs-zed", "inspo"]);
 assert.deepEqual(tools.map((p) => p.name), ["formercial", "fordb", "fcms"]);
-assert.deepEqual(teaching.map((p) => p.name), ["learn-zig-with-forinda", "framework-patterns-js"]);
+assert.deepEqual(teaching.map((p) => p.name), ["learn-zig-with-forinda", "framework-patterns-js", "tutme"]);
 
 const source = readFileSync(new URL("../data/content.ts", import.meta.url), "utf8");
 assert.ok(!source.includes("RTC SDK"), "RTC SDK is dropped");
